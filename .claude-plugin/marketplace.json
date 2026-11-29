@@ -1,0 +1,18 @@
+{
+  "name": "ngmeyer-skills",
+  "owner": {
+    "name": "Neal Meyer"
+  },
+  "metadata": {
+    "description": "Skills for thinking, not just coding: deciding, writing, remembering, and improving."
+  },
+  "plugins": [
+    {
+      "name": "ngmeyer-skills",
+      "source": "./",
+      "description": "Eleven composable skills for engineering and productivity: red-teaming, hardening audits, multi-advisor decisions, CLAUDE.md/AGENTS.md hygiene, UX reviews, six-pager memos, voice-aware writing, session memory, and a skill-forge.",
+      "category": "productivity",
+      "homepage": "https://github.com/ngmeyer/skills"
+    }
+  ]
+}

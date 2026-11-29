@@ -47,10 +47,8 @@ An optional Claude Code-specific channel; the installer above is the agent-agnos
 # 1. Register this repo as a plugin marketplace
 /plugin marketplace add ngmeyer/skills
 
-# 2. Install individual skills
-/plugin install six-pager@ngmeyer-skills
-/plugin install council-review@ngmeyer-skills
-# ...one per skill you want
+# 2. Install the plugin (all eleven skills ship together)
+/plugin install ngmeyer-skills@ngmeyer-skills
 ```
 
 Then `/reload-plugins` to activate. Marketplace-installed skills are namespaced, so you invoke them as `/ngmeyer-skills:six-pager`, `/ngmeyer-skills:council-review`, and so on.

@@ -8,6 +8,16 @@
   "homepage": "https://github.com/ngmeyer/skills",
   "repository": "https://github.com/ngmeyer/skills.git",
   "license": "MIT",
+  "keywords": [
+    "skills",
+    "code-review",
+    "red-team",
+    "decision-making",
+    "writing",
+    "ux-review",
+    "memory",
+    "productivity"
+  ],
   "skills": [
     "./skills/engineering/adversarial-review",
     "./skills/engineering/claude-md",
