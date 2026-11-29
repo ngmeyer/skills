@@ -34,6 +34,7 @@ Three habits that live *around* the writing rather than inside it, for anything 
 ## Concreteness & word choice
 17. **Definite, specific, concrete.** Write with nouns and verbs. *(Strunk; Pinker endorses)*
 18. **No stale figures of speech.** Avoid any metaphor or simile you're used to seeing in print; invent a fresh one or use none. *(Orwell)*
+18a. **The analogy gate (exposition).** Default to literal. Most analogies in business and technical prose make weak thinking sound vivid; they flatter the writer, not the reader. Use one only if all five hold: (1) the subject is genuinely unfamiliar or abstract to this reader; (2) the figure makes it easier to understand, not just prettier; (3) it is shorter than the literal explanation; (4) it is exact enough not to mislead; (5) it sounds normal read aloud. Any test fails: write it literally. Frequency: none by default under about 800 words, roughly one per 1,500 words after that. The stock families and verbs to retire are in [banned-words.md](banned-words.md). **Exempt:** fiction (POV-colored figures are a feature; see prose-craft.md) and an author voice whose fingerprint runs on figures. *(Adapted from content-skills' anti-ai-writing, Novitckii, MIT; corroborates Orwell)*
 19. **Let the meaning choose the word**, not the word the meaning. *(Orwell)*
 
 ## Structure
@@ -61,6 +62,8 @@ Voice has a brake as well as a throttle. White's chapter adds no new *positive* 
 - **Don't explain too much.** Trust the reader; let dialogue and scene disclose manner instead of propping up "said" with adverbs ("he said consolingly") or explanatory verbs ("he consoled"). *(reinforces draft mode's "don't narrate the landing")*
 
 ## The meta-rule
+**Priority when rules collide: accurate, clear, specific, voiced, stylish.** Never trade accuracy for style; a plain true sentence beats an elegant vague one. *(Adapted from content-skills' anti-ai-writing, Novitckii, MIT)*
+
 30. **Rules are defaults with reasons, not commandments.** Keep the positive maxims; understand *why* a rule exists, then break it when it serves the reader (Orwell's own rule vi: "Break any of these rules sooner than say anything outright barbarous"). The grammar *superstitions* (never the passive, never split an infinitive, never open with "however," never end on a preposition) are folklore that often make prose worse (Pinker; Pullum). **Inviolable:** voice, specificity, clear thinking. **Calibration-dependent:** em-dash budget, tricolon limit, passive voice, sentence-fragment use. *(Strunk & White's Elementary Rules of Usage, 4th-ed Rules 1–11, the comma/colon/dash/agreement/pronoun-case mechanics, are correctness, not craft; write-well leaves them to a grammar checker and keeps to the composition principles, Rules 12–22.)*
 
 > **Do NOT import** the grammar prohibitions as hard rules. Strunk and Orwell both used the passive in the very sentences banning it. Adding those superstitions would make write-well the rigid rule-bot its own thesis warns against.

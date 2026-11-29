@@ -12,6 +12,7 @@ Asserts the design contract of `SKILL.md` and its references:
 - The craft canon rules, the rules-as-defaults meta-rule, and the refusal to import grammar superstitions
 - Register-first rules and the punchy closer named as a tell
 - Ogilvy and Strunk & White incorporation points
+- **1.2:** the changelog lives in `CHANGELOG.md`, the hollow vs earned contrast test, the specificity ladder and rule priority, the analogy gate and stock metaphors, `references/openers.md`, and the but/therefore beat test
 - **1.1:** the substance gate (brief, never invent, `[NEED:` marker), tic-safe cloning (structural hard constraint, tics never required), the edit feedback loop, the voice-fidelity reference, and the model-drift gotcha
 - **Self-containment:** no personal-project names in the skill or its references
 - **Dogfood:** em-dash density of `SKILL.md` and the purged reference files stays under budget
