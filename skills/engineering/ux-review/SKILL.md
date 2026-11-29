@@ -4,21 +4,22 @@ description: >
   Grades a website, page, mobile web view, or native or Flutter app (from screenshots) against
   all 30 Laws of UX, Nielsen's 10 heuristics, WCAG 2.2 AA, and platform touch-target rules,
   plus an always-run keyhole pass (gratuitous limits on what users see or type), a slop pass
-  for generic-AI tells and fake proof, and a motion pass for micro-interactions. Produces a %
-  and letter grade, ranks findings into P0-P3 with a concrete fix, and writes diffable findings
-  JSON with stable ids for loops. Use when: 'ux review', 'grade this page', 'audit the UX',
-  'what should we fix first', 'usability review', 'heuristic evaluation', 'is this accessible',
-  'score this app', 'keyhole review', 'does this look AI-generated', 'de-slop',
-  'anti-slop review', 'check for fake social proof', 'motion review', 'micro-interactions',
-  or as the sense step of a UI loop. Not for: copy rewrites (write-well) or code structure.
-  An expert review, not a usability study; slop tells are signs, not proof of AI use.
+  for generic-AI tells and fake proof, an imagery pass, and a micro-interaction motion pass.
+  Produces a % and letter grade, ranks findings into P0-P3 with a concrete fix, and writes
+  diffable findings JSON with stable ids for loops. Use when: 'ux review', 'grade this page',
+  'audit the UX', 'what should we fix first', 'usability review', 'heuristic evaluation',
+  'is this accessible', 'score this app', 'keyhole review', 'does this look AI-generated',
+  'de-slop', 'anti-slop review', 'check for fake social proof', 'motion review',
+  'micro-interactions', or as the sense step of a UI loop. Not for: copy rewrites (write-well)
+  or code structure. An expert review, not a usability study; slop tells are signs, not proof
+  of AI use.
 user-invocable: true
 allowed-tools: ["Read", "Write", "Bash", "Glob", "Grep", "Agent"]
 argument-hint: "<url|route list|screenshot dir> [--task '<primary task>'] [--previous <artifact.json>] [--brand <tokens file>] [--proof <proof.json>] [--weights laws=35,heuristics=25,wcag=25,platform=15] [--target 85] [--out <dir>]"
 license: MIT
 metadata:
   owner: ngmeyer
-  version: 1.1.0
+  version: 1.2.0
 ---
 
 # ux-review: grade a UI and rank what to fix first
@@ -28,6 +29,8 @@ metadata:
 The slop pass catches what a heuristic review misses: a UI that works but reads as unedited template output, and proof nobody can source. A fake testimonial or stat is a trust failure and, in the US, a legal one (16 CFR Part 465). Tells are **signs, not proof**: never claim or imply that anyone used AI.
 
 The motion pass catches interaction craft a still screenshot misses: a tap with no feedback, a modal that pops in unconnected to its trigger, a confirm that bounces. Findings file under existing laws and heuristics; the pass does not have its own score.
+
+The imagery pass grades how a page uses pictures and pushes toward more and bigger real imagery done well: a full-bleed photograph behind the head is craft when its text holds contrast, not clutter.
 
 The keyhole pass is a standard part of every run: it catches an interface that makes users look at their own work, or say what they mean, through a keyhole (Scott Meyers, [The Keyhole Problem](https://aristeia.com/TKP/)).
 
@@ -51,21 +54,22 @@ It is an expert heuristic review with evidence, and it says so in its output. Re
 4. **Walk H1-H10** in [heuristics.md](references/heuristics.md). If one problem touches a law and a heuristic, file one finding and list the rest in `also`.
 5. **Check WCAG 2.2 AA basics and platform items** in [platform-targets.md](references/platform-targets.md). A personal-data input (name, email, tel, address) with no valid `autocomplete` token fails SC 1.3.5: file it as rule `1.3.5`, not as a Postel's-law nit.
 6. **Keyhole pass (always run)** with [keyhole.md](references/keyhole.md) (K01-K04), on every captured screen. A keyhole is a gratuitous restriction on what the user can see or express: primary content pinned in a small box, panes that can't flex, truncation with no way out, and arbitrary input limits. Measure at the widest and narrowest captured viewports. File each under `H7`, `H3`, or `H6` with the K-id in `also` (never as `rule`), and start `evidence` with `keyhole:` plus the measured numbers. Severity 3 when it constrains the primary task's content, else 2; a limit that rejects a valid value on the primary task is P0. A family the capture can't show is reported as not checked, never guessed.
-7. **Slop pass** with [slop-tells.md](references/slop-tells.md) (T01-T23), on the same capture:
+7. **Imagery pass** with [imagery.md](references/imagery.md) (I01-I10), on every screen with a photograph, video, product screenshot or section background, and on any page whose subject is physical. File each miss under the WCAG SC, law or heuristic imagery.md names, with the I-id in `also` (never as `rule`), and start `evidence` with `imagery:` plus the measurement. Never file a picture for being big, full-bleed or behind text: text over imagery fails only when its contrast, measured against the worst pixels under the text at each viewport, does (`1.4.3`). Fixes keep the picture and repair the check (scrim, crop, delivery). Imagery that passes earns craft credit against T08, T10 and T11.
+8. **Slop pass** with [slop-tells.md](references/slop-tells.md) (T01-T28, plus its floor checks), on the same capture:
    - **Detect.** Tokens, computed styles, and the DOM for the deterministic tells (hues, gradient text, font stacks, radius and shadow set, `backdrop-filter`, emoji icons, em-dash count, fade-in-on-scroll); screenshots for the visual ones (three-card rows, centered everything, stock section order, testimonial walls, fake terminal heroes, template chrome); visible copy for T12 and T13. If impeccable (`detect --json`) or Gesso (`check --json`) is already installed, you may run it and map its hits to T-ids; never install one mid-review. A hit with no T-id goes in `evidence`, unscored.
    - **Proof.** Look up every testimonial, customer logo, stat, rating, or "trusted by" claim in `proof.json`, ask the caller for a missing source, and check the code or data behind it when you can; tier T14-T16 with the unsourced-claim guard (Ranking). Submit each email or contact form once, only on a preview or staging deploy with a test address the caller supplied (never production or a real person's address; no preview means skip and say so). Success shown with nothing stored or sent is T21, P0.
    - **Craft credit.** Before tiering, check each tell's false-positive guard. A documented brand color used with restraint, a deliberate type scale, custom illustration, real product screenshots, and real hover and focus states earn it: keep the finding with `severity: 0`, `tell_weight: 0`, and the reason in `craft_credit`, so the run shows the guard fired.
    - **File once.** A tell that is also a WCAG failure (T19 missing focus, T22 contrast) is filed under the SC (`2.4.7`, `1.4.3`) with the T-id in `also`. Every other tell is its own finding with the T-id as `rule` and its catalog weight in `tell_weight`, in the same list with the same id recipe.
-8. **Motion pass** with [motion.md](references/motion.md) (M01-M26 checks, plus a non-scored principles lens), on the same capture when interaction or video is available:
+9. **Motion pass** with [motion.md](references/motion.md) (M01-M26 checks, plus a non-scored principles lens), on the same capture when interaction or video is available:
    - Walk the checks (feedback, continuity, timing, easing, interruption, loading, reduced motion). File each miss under the existing law, heuristic, or SC the check names, not as a new scored section. Never use an M-id as `rule`. Weights stay 35/25/25/15. Each check carries an evidence-strength label; craft checks stay at severity 1-2, and only the feedback, input-blocking, and loading checks (M01, M21, M22) or a WCAG item may go higher.
    - On a production URL, block ad and analytics pixels and submit nothing. Read focus and layout only after transitions settle, and read framework easing from the keyframes (motion.md method notes).
    - Honor `prefers-reduced-motion` on every check. If Reduce Motion is on (user or `target.capture.reduced_motion`), do not file missing decorative motion as a miss; file a 2.3.3 note (AAA, report-only, no cap) only if large motion still plays. Seizure-risk flashing is 2.3.1 (Level A, P0). Auto-playing motion over 5 s with no pause is 2.2.2 (Level A).
    - No interaction or video: mark the check `not observable` and do not lower a score. That applies to the check, not automatically to the linked law (a visible spinner can still score `doherty-threshold`). Never fabricate a motion finding from a still. If the previous run was stills-only and this run has interaction or video, set `loop.decision: "baseline-reset"` and do not treat new motion findings as a regression.
-9. **Refute P0s before scoring.** For each would-be P0 (severity 4 or a P0 override in Ranking), and each craft credit, a fresh-context agent that sees only the screenshots, the brand doc, and the finding tries to refute it. For a motion or 2.3.1 P0, also give it the recording or interaction evidence; stills cannot show a flash rate or an easing curve. Drop or demote a refuted P0, and remove a refuted credit, before either moves a score or reaches a loop.
-10. **Score** (below). Per screen first, then roll up to the target.
-11. **Rank** (below) and write each fix: the element, the change, the expected effect, and the laws it serves. Copy problems get a structural fix plus `delegate_to: "write-well"` (or the caller's product-copy skill, e.g. `product-writing`). Never rewrite copy here.
-12. **Diff** against `--previous` if given. Without one, every finding is `new`, and `previous_run_id` and `loop` are null.
-13. **Emit** the human summary and the JSON (below).
+10. **Refute P0s before scoring.** For each would-be P0 (severity 4 or a P0 override in Ranking), and each craft credit, a fresh-context agent that sees only the screenshots, the brand doc, and the finding tries to refute it. For a motion or 2.3.1 P0, also give it the recording or interaction evidence; stills cannot show a flash rate or an easing curve. Drop or demote a refuted P0, and remove a refuted credit, before either moves a score or reaches a loop.
+11. **Score** (below). Per screen first, then roll up to the target.
+12. **Rank** (below) and write each fix: the element, the change, the expected effect, and the laws it serves. Copy problems get a structural fix plus `delegate_to: "write-well"` (or the caller's product-copy skill, e.g. `product-writing`). Never rewrite copy here.
+13. **Diff** against `--previous` if given. Without one, every finding is `new`, and `previous_run_id` and `loop` are null.
+14. **Emit** the human summary and the JSON (below).
 
 ## Scoring
 
@@ -114,7 +118,7 @@ Sort live findings by tier, then `priority_score` descending, then `id`, with re
 
 ## Output
 
-- **Human summary:** grade and overall %, the cap if any, the slop band and score, the top 5 fixes (tier, rule, one-line fix), any keyholes on the primary task, any keyhole family not checked and why, and any regressions.
+- **Human summary:** grade and overall %, the cap if any, the slop band and score, the top 5 fixes (tier, rule, one-line fix), any keyholes on the primary task, any text-over-image contrast failure, any keyhole family not checked and why, and any regressions.
 - **JSON** validating against [findings-schema.json](references/findings-schema.json), written to `<out>/ux-review-<target-slug>-YYYY-MM-DD.json` (default `<out>` is the working directory). Worked example: [example-page.json](references/example-page.json).
 
 **Stable id.** `id = "uxr_" + first 10 hex of sha1("ux-review|<rule>|<screen>|<element_key>")`. Both inputs are normalized so two runners, or two models, filing the same problem get the same id, which is what the diff keys on:
@@ -156,6 +160,8 @@ For auto-improve loops. Where the loop runs is the caller's choice: **default is
 - **`also` escalates.** Listing a WCAG SC in `also` makes the finding a WCAG failure: P1 at least, and the grade caps at C. List an SC only when it actually fails.
 - **One id per rule, element, screen.** Two problems with the same rule on the same element are one finding; merge the evidence. A shared component that fails on every screen is filed on its highest-reach screen, with the others named in `evidence`.
 - **Purple is not slop; unconsidered purple is.** T01 and T03 fire on well-crafted brands. Run craft credit before tiering, never after, and T11 alone is nothing.
+- **Big pictures are not clutter.** A full-bleed hero photograph, a rich photographic section background, or a large real screenshot is never a finding by itself. File it only when an imagery check fails, and the fix keeps the picture. Recommending "remove the image" for a picture that passes the deletion test is a miss in the review.
+- **Measure contrast over the picture, not the token.** Text over a photo or video is checked against the worst pixels under the text box, per viewport, because the crop moves. A pass on the text color against the page background says nothing.
 - **Do not swap one template for another.** Slop fixes point at the product's own tokens, content, and screenshots. The usual replacements (cream with a serif and terracotta, near-black with acid green, broadsheet hairlines) are T23.
 - **A keyhole is a chosen limit, not any small thing.** A reading measure on prose, a fixed-format ID field, and a mobile sheet are not keyholes. A centered fixed-width card is one only when the screen has room the content can't use. If you can't name the real screen or real data the limit fails, there is no finding.
 - **Artifacts leak.** Signed-in screenshots can hold real user data, and preview URLs can carry tokens. Redact both before an artifact leaves the machine, and keep eval targets for private products in a private note.
@@ -168,7 +174,8 @@ For auto-improve loops. Where the loop runs is the caller's choice: **default is
 - [laws.md](references/laws.md): the 30 laws, what to check, common overlaps, fix lookup
 - [heuristics.md](references/heuristics.md): H1-H10, the overlap rule, the severity scale
 - [platform-targets.md](references/platform-targets.md): WCAG items, platform items, capture defaults
-- [slop-tells.md](references/slop-tells.md): T01-T23 with weights, detection, craft-credit guards, and their sources
+- [slop-tells.md](references/slop-tells.md): T01-T28 with weights, detection, craft-credit guards, floor checks, and their sources
+- [imagery.md](references/imagery.md): I01-I10, the imagery pass: text over pictures, hero delivery, crop, size and balance, treatment, empty backgrounds; findings file under existing items
 - [keyhole.md](references/keyhole.md): K01-K04, the always-run keyhole pass: filing, detection, severity, fixes, and the source
 - [motion.md](references/motion.md): M01-M26 evidence-labelled motion checks and a non-scored principles lens; findings file under existing laws, heuristics, and SCs
 - [findings-schema.json](references/findings-schema.json): the artifact schema
