@@ -8,7 +8,7 @@ Rules here are our own words. Where an idea came from another project, it is cre
 | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) ([ux-guidelines.csv](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/28b3b8dee8c976df4fa3e94aed4e092ad43fcb03/.claude/skills/ui-ux-pro-max/data/ux-guidelines.csv), read at commit `28b3b8d`) | MIT, Copyright (c) 2024 Next Level Builder | Row numbers used as a lookup for fix wording in [laws.md](laws.md). Read from upstream only. |
 | [Laws of UX](https://lawsofux.com/) by Jon Yablonski | site content, cited | The 30 law names and slugs. Check text is ours. |
 | [NN/g: 10 Usability Heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/) and [severity ratings](https://www.nngroup.com/articles/how-to-rate-the-severity-of-usability-problems/) | cited | H1-H10 names and the 0-4 severity scale. |
-| [Nutlope/hallmark](https://github.com/Nutlope/hallmark) | MIT, Copyright (c) 2026 Hallmark contributors | The fresh-context reviewer for P0s. |
+| [Nutlope/hallmark](https://github.com/Nutlope/hallmark) | MIT, Copyright (c) 2026 Hallmark contributors | The fresh-context reviewer for P0s; the imagery pass and slop tells T24-T28 (paraphrased, see [imagery.md](imagery.md) and [slop-tells.md](slop-tells.md)). |
 | [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) | MIT | Fix the top three per round, with a small round budget. |
 | [keysjoao/laws-of-ux-skills](https://github.com/keysjoao/laws-of-ux-skills) | MIT | Prior art for a Laws of UX checker. |
 | [RICE prioritization (Intercom)](https://www.intercom.com/blog/rice-simple-prioritization-for-product-managers/) | cited | Effort as the divisor in `priority_score`. |

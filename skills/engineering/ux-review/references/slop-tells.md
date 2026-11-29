@@ -1,6 +1,6 @@
-# Slop tell catalog (T01-T23)
+# Slop tell catalog (T01-T28)
 
-**Weights are a starting point, calibrate.** They are adapted from the IOV Labs tell weights (hankimis/ai-design-tells), where higher is a stronger signal; tells with no IOV weight got a proposed one. Style weights sum to 99. Proof tells (marked P0) carry no weight: they gate, they do not score, and T14-T16 reach P0 only under the unsourced-claim guard in SKILL.md. Detect: `tokens` = CSS and design tokens, `styles` = computed styles, `DOM`, `visual` = screenshots, `copy` = visible text, `ask` = a source from the caller or `proof.json`.
+**Weights are a starting point, calibrate.** They are adapted from the IOV Labs tell weights (hankimis/ai-design-tells), where higher is a stronger signal; tells with no IOV weight got a proposed one. Style weights sum to 118 (T24-T28, the imagery tells from Hallmark, added 19 in 1.2). Proof tells (marked P0) carry no weight: they gate, they do not score, and T14-T16 reach P0 only under the unsourced-claim guard in SKILL.md. Detect: `tokens` = CSS and design tokens, `styles` = computed styles, `DOM`, `visual` = screenshots, `copy` = visible text, `ask` = a source from the caller or `proof.json`.
 
 | id | Tell | Family | Detect | Wt | False-positive guard (craft credit) |
 |---|---|---|---|---|---|
@@ -20,13 +20,32 @@
 | T14 | Testimonials with no source, or a testimonial wall with stock avatars | proof | visual, ask | P0 | Each quote sourced in `proof.json` |
 | T15 | "Trusted by" logo strip with no customer relationship on file | proof | visual, ask | P0 | Real customers, with permission on file |
 | T16 | Implausible or unsourced stats ("10,000+ teams", animated counters) | proof | copy, ask | P0 | A sourced number with a date |
-| T17 | Template chrome: tracked all-caps eyebrows, "A · B · C" meta strings, mono labels, an arrow on every button, one colored word per headline, 01/02/03 on things that are not a sequence | type, layout | DOM, visual | 4 | Used once, on purpose |
+| T17 | Template chrome: tracked all-caps eyebrows and small-caps labels, "A · B · C" meta strings, mono labels, an arrow on every button or glued to link text, one colored or one italic word in a roman headline, decorative status dots, 01/02/03 on things that are not a sequence | type, layout | DOM, visual | 4 | Used once, on purpose |
 | T18 | The same fade-and-slide-in on every section | motion | DOM | 3 | Sparing, and honors reduced motion |
 | T19 | No hover, focus, or active states (an untouched component-kit default) | states | DOM, a11y | 7 | None. P1 when focus is missing (also `2.4.7`) |
 | T20 | Fake terminal or code-window hero on a product that is not a developer tool | layout | visual | 3 | Developer tool where the terminal is the product |
 | T21 | A form that shows success but stores or sends nothing | proof, flow | test submit | P0 | None |
 | T22 | Gray text on colored backgrounds; an icon tile above every heading | color, layout | contrast calc | 3 | None. P1 when contrast fails (also `1.4.3`) |
 | T23 | Over-corrected "anti-slop" defaults: cream with a serif and terracotta, near-black with acid green, broadsheet hairlines | color, type | tokens | 3 | The look is brand-documented |
+| T24 | Empty picture: a gradient wash, mesh, orb, aurora or blob field where a picture should be or behind the head; a picture slot showing only its loading color | imagery | visual, tokens | 5 | A documented brand texture behind real content; a loading wash before the image paints |
+| T25 | Drawn stand-ins: illustration packs (unDraw, Humaaans, Storyset), 3D blobs, isometric scenes, SVG or CSS drawings of objects or people past icon size, a drawn browser bar or device frame around a screenshot | imagery | visual, DOM | 4 | Commissioned illustration that is the brand, documented and used throughout |
+| T26 | Mock or stock in place of the real thing: a hand-built mock of a product that exists and could be screenshotted, or a generic stock photo (laptop on a desk, city at night, handshake, smiling team) that fails the deletion test | imagery | visual | 4 | Pre-launch product with no screens yet, samples marked as samples |
+| T27 | Timid imagery: the subject is physical (a place, food or drink, an object, a craft, an event, people at work) and the page shows no photographs, or only thumbnails | imagery | visual | 4 | n/a on word-led pages (docs, an API, a CLI) and on software where the product UI leads and is shown large |
+| T28 | Counting device: a row or grid of identical marks standing for a quantity | imagery, layout | visual, DOM | 2 | A real chart of real data |
+
+**Imagery tells and the imagery pass.** T24-T28 are style tells like the rest; [imagery.md](imagery.md) (I01-I10) is the pass that checks pictures that are present, files under WCAG items, laws and heuristics, and gives craft credit for rich imagery done well. A full-bleed photograph behind the head is never a tell by itself.
+
+## Floor checks
+
+Deterministic checks from Hallmark's floor. Each files under an existing item, not as a tell, with the floor check named in `evidence`.
+
+| Check | Detect | File under |
+|---|---|---|
+| `transition: all`, or animating `width`, `height`, `top` or `left` | Computed styles, stylesheet scan | `doherty-threshold` (severity 1, 2 if it janks the primary task); motion.md for the craft |
+| `overflow-x: hidden` or `100vw` widths that hide or cause sideways scroll | Computed styles; 320 px capture | `1.4.10` when content clips or scrolls two ways at 320 px, else `H8` |
+| Container and grids stretch at 1920 instead of the gutters growing | 1920 capture: measure and grid track widths | `cognitive-load` (line length past about 90 characters) |
+| More than about 80 visible words on one marketing screen, or a hero with more than a headline, one sentence and its actions | Visible-text count per viewport-height band | `cognitive-load`, `delegate_to: "write-well"` |
+| A literal color or `font-family` outside the token block | Stylesheet scan | `H4`, with T01 or T03 in `also` when they match |
 
 ## Sources and attribution
 
@@ -36,7 +55,7 @@ Ideas below are paraphrased; no text is copied unless marked.
 |---|---|---|
 | [hankimis/ai-design-tells](https://github.com/hankimis/ai-design-tells) and the [IOV Labs paper](https://labs.iovstudio.kr/papers/ai-design-tells.pdf) | MIT, Copyright (c) 2026 Han Kim / IOV Labs | Tell families, starting weights, the 0-100 score idea, craft credit |
 | [Gesso-Build/skills](https://github.com/Gesso-Build/skills/blob/main/skills/anti-slop/references/rules.md) | MIT, Copyright (c) 2026 Gesso Build, Inc. | Per-rule cap, 1-2 / 3-6 / 7+ bands, em-dash advisory mode, optional `check --json` pre-pass |
-| [Nutlope/hallmark](https://github.com/Nutlope/hallmark) | MIT, Copyright (c) 2026 Hallmark contributors | Fresh-context reviewer, template chrome, dead forms |
+| [Nutlope/hallmark](https://github.com/Nutlope/hallmark) | MIT, Copyright (c) 2026 Hallmark contributors | Fresh-context reviewer, template chrome, dead forms; in 1.2 the imagery tells T24-T28, the floor checks, and the imagery pass ([imagery.md](imagery.md)) |
 | [Ferousco-dev/anti-slop-design](https://github.com/Ferousco-dev/anti-slop-design) | MIT, Copyright (c) 2026 Feranmi (AppMD) | Regression-to-the-mean framing, the over-correction warning |
 | [miqdadbadjuber/anti-slop](https://github.com/miqdadbadjuber/anti-slop) | MIT, Copyright (c) 2026 Miqdad Badjuber | Splitting findings by concern so copy is delegated |
 | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | Apache-2.0 | Optional `detect --json` pre-pass; tell ideas (gradient text, radius, gray on color). Paraphrased only, so no NOTICE is carried |

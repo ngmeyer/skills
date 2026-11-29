@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Structural + arithmetic eval for ux-review (1.0), including the slop and motion passes.
+# Structural + arithmetic eval for ux-review (1.2), including the slop, imagery and motion passes.
 #
 # The skill's runtime output is model-written, so this eval pins two things a model cannot
 # be trusted to hold by itself: the design contract in SKILL.md and references/, and the
@@ -67,8 +67,13 @@ chk "keyhole: always-run step" '**Keyhole pass (always run)**'
 chk "keyhole: K-id never rule" 'with the K-id in `also` (never as `rule`)'
 chk "keyhole: evidence prefix" 'start `evidence` with `keyhole:`'
 chk "keyhole: not-checked is reported" 'reported as not checked, never guessed'
+chk "imagery: pass step" '**Imagery pass** with [imagery.md](references/imagery.md) (I01-I10)'
+chk "imagery: I-id never rule" 'with the I-id in `also` (never as `rule`)'
+chk "imagery: evidence prefix" 'start `evidence` with `imagery:`'
+chk "imagery: big pictures are not clutter" '**Big pictures are not clutter.**'
+chk "imagery: contrast measured over the picture" '**Measure contrast over the picture, not the token.**'
 chk "Gotchas section" '## Gotchas'
-for r in laws.md heuristics.md platform-targets.md slop-tells.md keyhole.md motion.md findings-schema.json example-page.json sources.md; do
+for r in laws.md heuristics.md platform-targets.md slop-tells.md keyhole.md motion.md imagery.md findings-schema.json example-page.json sources.md; do
   grep -qF "references/$r" SKILL.md && [ -f "references/$r" ] && pass "reference $r linked and present" || fail "reference $r"
 done
 
@@ -79,8 +84,9 @@ c=0; for l in $LAWS; do grep -qE "^\| $l \|" references/laws.md && c=$((c+1)) ||
 c=0; for i in 1 2 3 4 5 6 7 8 9 10; do grep -qE "^\| H$i \|" references/heuristics.md && c=$((c+1)); done
 [ "$c" -eq 10 ] && pass "H1-H10 in heuristics.md" || fail "heuristics.md has $c/10"
 for s in Apache-2.0 MIT 'Next Level Builder'; do chk "sources.md credits: $s" "$s" references/sources.md; done
-c=0; for i in $(seq -w 1 23); do grep -qE "^\| T$i \|" references/slop-tells.md && c=$((c+1)) || echo "  missing T$i"; done
-[ "$c" -eq 23 ] && pass "T01-T23 in slop-tells.md" || fail "slop-tells.md has $c/23"
+c=0; for i in $(seq -w 1 28); do grep -qE "^\| T$i \|" references/slop-tells.md && c=$((c+1)) || echo "  missing T$i"; done
+[ "$c" -eq 28 ] && pass "T01-T28 in slop-tells.md" || fail "slop-tells.md has $c/28"
+chk "slop: floor checks section" '## Floor checks' references/slop-tells.md
 chk "slop weights labelled uncalibrated" 'Weights are a starting point, calibrate.' references/slop-tells.md
 for s in 'Han Kim / IOV Labs' 'Gesso Build, Inc.' 'Hallmark contributors' 'Feranmi' 'Miqdad Badjuber' 'cited, not copied'; do chk "slop attribution: $s" "$s" references/slop-tells.md; done
 c=0; for i in 01 02 03 05 06 07 08 09 $(seq 15 26); do grep -qE "^### M$i " references/motion.md && c=$((c+1)) || echo "  missing M$i"; done
@@ -122,6 +128,21 @@ chk "keyhole: gratuitous test" '**gratuitous**' references/keyhole.md
 chk "keyhole attribution: Scott Meyers" "Scott Meyers, *The Keyhole Problem*" references/keyhole.md
 chk "sources.md points at keyhole credits" 'keyhole.md' references/sources.md
 
+c=0; for i in $(seq -w 1 10); do grep -qE "^\| I$i \|" references/imagery.md && c=$((c+1)) || echo "  missing I$i"; done
+[ "$c" -eq 10 ] && pass "I01-I10 in imagery.md" || fail "imagery.md has $c/10"
+bad=$(awk -F'|' '/^\| I[0-9][0-9] \|/ {r=$5; sub(/^ */,"",r); gsub(/`/,"",r); split(r,a,/[ ,(]/); if(a[1] ~ /^(I|K|T)[0-9][0-9]$/ || a[1] == "") print $2}' references/imagery.md)
+[ -z "$bad" ] && pass "imagery: every I-id files under an existing item" || fail "imagery: rule column names an I/K/T id: $bad"
+chk "imagery: not a scored section" 'I-ids are not scored items and are **never a `rule`**' references/imagery.md
+chk "imagery: weights unchanged" 'Weights stay 35/25/25/15' references/imagery.md
+chk "imagery: rich imagery is craft" '## Rich imagery is craft, not a finding' references/imagery.md
+chk "imagery: never cut an on-subject picture" 'Never recommend removing an on-subject picture' references/imagery.md
+chk "imagery: scrim at 4.5:1" 'at 4.5:1 or better' references/imagery.md
+chk "imagery: contrast per viewport" 'at every captured viewport' references/imagery.md
+chk "imagery: not-checked is reported" 'reported as not checked, never guessed' references/imagery.md
+chk "imagery: Hallmark credited (MIT)" 'MIT, Copyright (c) 2026 Hallmark contributors' references/imagery.md
+chk "1.4.5 is a scored WCAG item" '| 1.4.5 | Images of text' references/platform-targets.md
+chk "sources.md points at imagery credits" 'imagery.md' references/sources.md
+
 echo "== Schema and worked example =="
 LAWS="$LAWS" "$PY" - <<'PYEOF'
 import json, hashlib, os, re, sys, unicodedata
@@ -153,7 +174,7 @@ W = {}; proof = set()
 for line in open("references/slop-tells.md"):
     m = re.match(r"\| (T\d\d) \|(?:[^|]*\|){3} ([^|]+) \|", line)
     if m: (proof.add(m.group(1)) if m.group(2).strip() == "P0" else W.__setitem__(m.group(1), int(m.group(2))))
-res(sum(W.values()) == 99 and proof == {"T14", "T15", "T16", "T21"}, f"slop style weights sum {sum(W.values())}, proof tells {sorted(proof)}")
+res(sum(W.values()) == 118 and proof == {"T14", "T15", "T16", "T21"}, f"slop style weights sum {sum(W.values())}, proof tells {sorted(proof)}")
 sc = ex["scores"]
 res(sorted(sc["laws"]) == sorted(laws), "example scores all 30 laws")
 res(sorted(sc["heuristics"]) == sorted(H), "example scores H1-H10")
