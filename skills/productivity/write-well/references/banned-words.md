@@ -41,6 +41,16 @@ This file is the **phrase and structural blacklist:** the specific phrasings and
 - "It's worth noting that..." / "At the end of the day..."
 - "Moreover" / "Furthermore" / "Additionally" (transition crutches; just start the sentence)
 
+## Stock Metaphors for Abstract Work
+
+In exposition about work, strategy, or technology, these make an idea sound vivid without saying how it works. Write the literal claim instead. Fiction and figure-heavy author voices are exempt, and so is a literal use (a real bridge, an actual engine). The gate an analogy has to pass is canon rule 18a in [craft-canon.md](craft-canon.md).
+
+- **Families:** journey or road, battlefield or war, ecosystem, engine or fuel, north star, flywheel, DNA, iceberg, bridge (as connector), chess, sports plays
+- **Verbs:** baked in, bolted on, woven into, distilled, crystallized, sculpted, unpacked
+- **Replace with literal verbs:** cut, added, removed, caused, showed, reduced, fixed, named, chose
+
+> "Our onboarding is a leaky bucket." becomes "42% of trial users leave on step 2, where the form asks for billing before showing the product." (Use the real number from the source, or mark `[NEED: drop-off by step]`.)
+
 ## Structural Tells (Not Words, But Patterns)
 
 - **Bold-colon bullet format.** "**Clarity:** We believe in transparency." Screams AI. Use plain prose or varied formatting.

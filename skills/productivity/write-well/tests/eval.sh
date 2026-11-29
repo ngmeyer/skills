@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Structural eval for write-well (1.1).
+# Structural eval for write-well (1.2).
 #
 # Prompt-only skill; runtime output is non-deterministic. This eval locks in the
 # design contract: the five-part core, the Voices & Personas system (3 controls +
@@ -108,6 +108,31 @@ grep -qiF "never required" references/edit-catalog.md && grep -qiF "Don't invent
 vc=$(grep -o "—" "$F" | wc -l | tr -d ' '); vw=$(wc -w < "$F" | tr -d ' ')
 vok=$(awk -v c="$vc" -v w="$vw" 'BEGIN{print((w&&c*1000.0/w<=5)?1:0)}')
 [ "$vok" -eq 1 ] && pass "dogfood: voice-fidelity.md em-dash density (<=5/1000)" || fail "dogfood: voice-fidelity.md em-dash density >5/1000"
+
+echo "== 1.2: changelog out, earned contrast, specificity ladder, analogy gate, openers =="
+[ -f CHANGELOG.md ] && pass "CHANGELOG.md exists" || fail "CHANGELOG.md missing"
+chk "SKILL.md points to CHANGELOG.md" "CHANGELOG.md"
+grep -qF "### 1.2" CHANGELOG.md && grep -qF "### 1.1" CHANGELOG.md && grep -qF "### V1 " CHANGELOG.md && pass "CHANGELOG.md holds 1.2, 1.1 and the dev log" || fail "CHANGELOG.md incomplete"
+if grep -qE '^### (1\.[0-9]|V[0-9])' SKILL.md; then fail "version entries still inside SKILL.md"; else pass "no version entries left in SKILL.md"; fi
+grep -qiF "Hollow vs earned" references/edit-catalog.md && grep -qiF "Does the piece deliver B" references/edit-catalog.md && pass "edit-catalog: hollow vs earned contrast test" || fail "edit-catalog missing hollow vs earned test"
+chk "banned-words line defers to the earned-contrast test" "an earned contrast passes"
+chk "specificity ladder in the core" "specificity ladder"
+chk "ladder rungs named" "lived"
+chk "rule priority order" "accurate, clear, specific, voiced, stylish"
+grep -qiF "accurate, clear, specific, voiced, stylish" references/craft-canon.md && pass "craft-canon: rule priority order" || fail "craft-canon missing rule priority"
+grep -qiF "analogy gate" references/craft-canon.md && pass "craft-canon: analogy gate (18a)" || fail "craft-canon missing analogy gate"
+grep -qiF "Stock Metaphors for Abstract Work" references/banned-words.md && grep -qiF "flywheel" references/banned-words.md && pass "banned-words: stock metaphor families" || fail "banned-words missing stock metaphors"
+chk "but/therefore beat test" "never **and then**"
+chk "openers.md reference" "references/openers.md"
+O=references/openers.md
+[ -f "$O" ] && pass "openers.md exists" || fail "openers.md missing"
+for k in "Delay" "Confusion" "Irrelevance" "No open question" "deadline" "Register still decides" "hollow vs earned"; do
+  grep -qiF "$k" "$O" && pass "openers: $k" || fail "openers missing: $k"
+done
+grep -iE "go viral|agitat" "$O" | grep -viq "left out" && fail "openers carries viral/agitation framing" || pass "openers: no viral or pain-agitation framing"
+oc=$(grep -o "—" "$O" | wc -l | tr -d ' '); ow=$(wc -w < "$O" | tr -d ' ')
+ook=$(awk -v c="$oc" -v w="$ow" 'BEGIN{print((w&&c*1000.0/w<=5)?1:0)}')
+[ "$ook" -eq 1 ] && pass "dogfood: openers.md em-dash density (<=5/1000)" || fail "dogfood: openers.md em-dash density >5/1000"
 
 echo "== Self-containment (no personal-project coupling) =="
 LEAK=0

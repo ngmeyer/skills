@@ -194,6 +194,24 @@ Avoiding AI patterns is only half the job. Sterile, voiceless writing is just as
 **After:**
 > The options come from the selected item without forcing the user to guess.
 
+**It crosses sentences and hides in questions too.** "Most teams think they have a hiring problem. They have a standards problem." "Is this a productivity problem? No. It's an attention problem." Same pattern, same test.
+
+**Hollow vs earned.** Contrast is not the tell; contrast with nothing behind it is. Call the rejected frame A and the claim B, then test B before cutting:
+
+1. **Is B concrete?** An instance, a number, or a mechanism (the concrete rung of the specificity ladder or higher), not a category like "mindset," "culture," or "systems."
+2. **Does the piece deliver B?** The body shows it, measures it, or explains it.
+
+Fails either: delete A and state B as a direct claim with its specifics. Passes both: keep it, once or twice a piece at most. An opener or a title is where an earned contrast usually pays for itself. While drafting an opener, judge it on test 1 alone and recheck test 2 once the body exists. In measured registers, hold the line harder: one earned contrast per piece is plenty.
+
+**Before (hollow):**
+> It's not about the tools. It's about the mindset.
+
+**After:** delete A, then give B a fact the piece can stand behind, or cut the sentence.
+> The two teams used the same tools. The one that shipped weekly kept its release checklist under ten items.
+
+**Earned (keep):**
+> Most teams add a second reviewer when quality slips. The team that fixed it went down to one reviewer and made the author run the full test suite first.
+
 
 ### 10. Rule of Three Overuse
 
