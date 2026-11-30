@@ -1,6 +1,6 @@
 {
   "name": "ngmeyer-skills",
-  "description": "Eleven composable, agent-agnostic skills (SKILL.md) for engineering and productivity: red-teaming, behavior-preserving hardening audits, multi-advisor decisions, CLAUDE.md/AGENTS.md hygiene, scored UX and anti-slop reviews, six-pager memos, voice-aware writing, session memory, weekly self-improvement audits, and a skill-forge for writing/optimizing your own.",
+  "description": "Twelve composable, agent-agnostic skills (SKILL.md) for engineering and productivity: red-teaming, behavior-preserving hardening audits, multi-advisor decisions, CLAUDE.md/AGENTS.md hygiene, scored UX and anti-slop reviews, evidence-only SEO audits, six-pager memos, voice-aware writing, session memory, weekly self-improvement audits, and a skill-forge for writing/optimizing your own.",
   "version": "1.0.0",
   "author": {
     "name": "Neal Meyer"
@@ -12,6 +12,7 @@
     "./skills/engineering/adversarial-review",
     "./skills/engineering/claude-md",
     "./skills/engineering/rigorous-review",
+    "./skills/engineering/seo-audit",
     "./skills/engineering/session-recover",
     "./skills/engineering/ux-review",
     "./skills/productivity/council-review",
