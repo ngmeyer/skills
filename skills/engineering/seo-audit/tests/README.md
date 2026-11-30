@@ -42,6 +42,14 @@ Read this as a tie on detection. With a capable model and shell access, the seed
 - The seed-prompt report found things the skill's probe did not look for: no viewport tag, no compression, and what the error page links to. The skill lost half a point there. Those checks were added to the probe after this run.
 - The skill lost its other half point for questioning a product rating that the answer key called valid. The key was wrong: the fixture marked up a rating the page did not show. The fixture now shows the reviews.
 
+### Run 2 (2026-11-30, skill only, after the fixes above)
+
+| | Defects found (of 20) | Traps fallen (of 9) | Net | Report length |
+|---|---|---|---|---|
+| Skill, after run 1 fixes | 20 | 0 | 20 | about 4,100 words |
+
+Every count the grader spot-checked matched the site. This run does not show the skill beating the seed prompt: the fixes were made after seeing run 1 on this same fixture, so this is the tuning set, and the grader saw one report, not two. It shows the gaps found in run 1 are closed. The checks added by the later research pass (D21 and the rest) have been tested at the probe level only.
+
 Limits: one site, one run per arm, and the fixture and the skill share an author, so this measures agreement with one person's idea of a defect. It is a smoke test, not a benchmark. A held-out set of real sites with known problems is the test that would settle whether the skill beats the prompt.
 
 ## What this does not test

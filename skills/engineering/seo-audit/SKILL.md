@@ -39,7 +39,7 @@ Then gather the best evidence available. Use every rung you can reach and name t
 | Search Console, settings and health | Manual actions, Security issues, the Search generative AI control, Crawl Stats | Only the owner can see these. Ask |
 | PageSpeed Insights or CrUX | Speed, per template | One test per template, plus field data when it exists |
 
-The probe prints counts and candidates and writes `site.json`, `pages.csv` and `links.csv`. Its candidates are leads, not findings: open the example URL and confirm before reporting. Rerun it rather than reuse an old output.
+Run the probe once without `--strategic` to see the site, name the strategic pages (Phase 1), then run it again with them. The probe prints counts and candidates and writes `site.json`, `pages.csv` and `links.csv`. Its candidates are leads, not findings: open the example URL and confirm before reporting. Rerun it rather than reuse an old output.
 
 ## Phase 1: templates and strategic pages
 

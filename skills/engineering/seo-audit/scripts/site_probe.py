@@ -656,6 +656,8 @@ def main():
     print(f"robots.txt HTTP {robots_status} | Sitemap line: {'yes' if sm_declared else 'NO'} | "
           f"unknown URL returns HTTP {soft['status']}" + (" (soft 404)" if soft["status"] == 200 else ""))
     print("error page links to: " + (", ".join(err_links) or "nothing"))
+    if not variants:
+        print("host variants (http/https, www/bare): NOT CHECKED on a local or IP host")
     blocked = [f"{b} ({v['purpose']})" for b, v in bots.items() if not v["homepage_allowed"]]
     print("bots blocked at /: " + (", ".join(blocked) or "none"))
     if lastmods and len(set(lastmods)) == 1 and len(lastmods) > 3:

@@ -27,6 +27,7 @@ At most ten, one sentence each, most valuable first. Usually ten to twenty perce
   - **P3:** hygiene with a plausible small effect.
   - **P4:** polish. Keep these to a short list at the end, or leave them out.
 - **Issue.** The root cause, stated once.
+- When the owner is not there to say whether a page is strategic or a block is deliberate, rank the finding as if the page matters, mark it as a question, and say what answer would lower it.
 - **Why it matters.** For this business, in probabilities: "the page cannot appear in results while this is in place", "makes it less likely that…".
 - **Exact fix.** What to change and where: the setting on the platform, or the file and line in the code. On a custom stack with no code access, name the template or the response and give the exact output it must produce (the tag, the header, the status code). Include the text to write when the fix is text.
 - **Example.** One real URL you opened.
