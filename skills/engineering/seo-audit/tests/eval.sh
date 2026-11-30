@@ -15,7 +15,7 @@
 # Exit 0 on pass, 1 on any failure. A skipped check prints SKIP and is not a pass.
 set -u
 cd "$(dirname "$0")/.."
-PY=${PYTHON:-python3}
+PY=${PYTHON:-python3}; export PYTHONDONTWRITEBYTECODE=1
 PASS=0; FAIL=0; SKIP=0
 pass() { echo "PASS  $1"; PASS=$((PASS+1)); }
 fail() { echo "FAIL  $1"; FAIL=$((FAIL+1)); }
@@ -100,7 +100,7 @@ hits=$(grep -rniE 'will rank|guarantee[ds]? (a |top |first|rank)|#1 on google' S
 [ -z "$hits" ] && pass "skill text promises no ranking" || { echo "$hits"; fail "ranking promise in skill text"; }
 
 echo "== Probe: static =="
-$PY -m py_compile scripts/site_probe.py 2>/dev/null && pass "probe compiles" || fail "probe compiles"
+PYTHONDONTWRITEBYTECODE=1 $PY -c "import ast,sys;ast.parse(open(\"scripts/site_probe.py\").read())" 2>/dev/null && pass "probe compiles" || fail "probe compiles"
 imports=$(grep -E '^(import|from) ' scripts/site_probe.py | awk '{print $2}' | cut -d. -f1 | sort -u | tr '\n' ' ')
 bad=$($PY - "$imports" <<'PYEOF'
 import sys
