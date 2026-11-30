@@ -18,10 +18,12 @@ Probe names in `code` are keys under `checks` in `site.json`.
 | Crawler refused by user agent | `bot_user_agents_treated_differently`: a request claiming to be a crawler got a different status or body than a browser. A lead: sites that verify crawlers by IP refuse impostors. Ask the owner to check CDN and firewall bot rules | P1 if confirmed for a search engine |
 | Snippet restrictions | `snippet_restricted_pages`: `nosnippet` or `max-snippet:0` on a strategic page removes its snippet and its use in Google's AI features | P2, as a question |
 | Search generative AI control | A Search Console setting; "Exclude" removes the site from AI Overviews and AI Mode. Not visible to a crawl: ask | P2, as a question |
+| The site is discoverable at all | For a new site or a new subdomain: is it linked from an already-indexed site the owner controls (the parent domain, for a subdomain), verified in Search Console and Bing Webmaster Tools, and is the sitemap submitted? A clean site nobody has announced is not crawled. Fetch the parent site and look for the link; ask about the rest | P1 on a new site |
+| Live site matches the code | When auditing with the codebase: confirm a recent change is live (a string, an asset path) before citing file and line. If the deployed build is older, say so and audit the live response | note |
 | No `Sitemap:` line | `robots_txt.sitemap_lines` | P3 |
 | Sitemap lists redirected, broken or non-indexable URLs | `sitemap_urls_not_indexable` | P2 |
 | Strategic page missing from the sitemap | `indexable_pages_missing_from_sitemap` against the strategic list | P2 |
-| `lastmod` not real | Every value identical, or all equal to today. Google uses `lastmod` only when it is consistently accurate | P3 |
+| `lastmod` not real | Every value identical, or all equal to today, on a site that was not published that day. In the code, look for one constant or a build timestamp feeding every date. Google uses `lastmod` only when it is consistently accurate | P3 |
 | Blocked by robots.txt and also noindex or canonicalised | A blocked page's tags are never read. Pick one mechanism | P2 |
 | Host and protocol variants | `host_variants`: http and https, www and bare, each reaching the final URL in one permanent hop | P2 if chained |
 | Redirect chains, and temporary redirects on permanent moves | `redirect_chains_or_temporary_redirects` | P2 on strategic targets |

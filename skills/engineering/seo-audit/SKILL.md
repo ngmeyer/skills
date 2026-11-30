@@ -66,8 +66,9 @@ Follow [references/deliverable.md](references/deliverable.md). In order:
 2. **The ten actions that pay the most,** each one sentence.
 3. **One table,** sorted by business impact: priority, issue, why it matters, exact fix, example URL, pages, effort, confidence.
 4. **Questions for the owner:** everything only they can supply.
-5. **Could not check:** each gap and the data that closes it.
-6. **How to verify:** for each priority 1 fix, the check that proves it worked.
+5. **Checked and sound:** what passed, with counts.
+6. **Could not check:** each gap and the data that closes it.
+7. **How to verify:** for each priority 1 fix, the check that proves it worked.
 
 Before sending, recount: every number in the table must match the data, and every example URL must be one you opened.
 
@@ -86,6 +87,7 @@ Technical health says whether pages can be read. It does not say which pages can
 - **Localhost and staging timings are not speed data.** Neither is a single lab test: prefer field data when the site has enough traffic to have it.
 - **A refused bot user agent is a lead.** The probe sends requests that claim to be crawlers. A site that verifies crawlers by IP refuses those too. Report it as "check the firewall or CDN bot rules", not as "Bing is blocked".
 - **A finding the platform cannot act on is not a recommendation.** Check what the owner can change before ranking a fix.
+- **The repository is not the live site.** A deployed build can lag the code. Confirm what is live before citing a file and line, and read deploy scripts and edge code too: redirects, headers and date logic often live there.
 - **A capped crawl gives floors.** If the probe reports the cap, write "at least N", or raise `--max-pages`.
 - **Do not strip structured data for retired rich results.** It is harmless. Say it no longer produces a visual result and move on.
 - **One audit, then wait.** A page is fixed once, properly, then left about three months before it is judged. Re-auditing weekly measures noise.

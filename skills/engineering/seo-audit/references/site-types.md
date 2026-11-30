@@ -19,6 +19,21 @@ Find out, from the owner, the codebase or the response headers: the platform or 
 | Out of stock and discontinued | Temporarily out of stock: keep the page, set `availability`. Gone for good: 404 or 410, or a 301 only to a true replacement. Not a redirect to the homepage |
 | Empty collections | A category with no products is a soft-404 candidate. Fill it, or remove it from the sitemap and navigation |
 
+## Review and affiliate sites
+
+Trust carries these sites. Google's reviews guidance rewards evidence that the reviewer handled the product.
+
+| Check | Detail |
+|---|---|
+| First-hand evidence | Original photos, measurements, what went wrong. If the site does not test products, it must say so plainly and say what the picks rest on |
+| How the picks were made | A visible method: what was considered, the criteria, the date, what was excluded and why |
+| Sourcing per pick | Each claim traceable to a source for that exact model and configuration, not a sibling product |
+| Disclosure | Affiliate relationship stated near the top of the page, before the first link, and on a linked disclosure page |
+| Link attributes | Affiliate links carry `rel="sponsored"` (or `nofollow`) |
+| Markup | `Product` items without `offers`, `review` or `aggregateRating` are not eligible for product results. A round-up is an `Article` with an `ItemList`; do not mark up ratings the site did not collect |
+| Who is behind it | A named author with a stated reason to be trusted on this category, a way to contact the site, and a privacy page |
+| Seasonal titles | A date or season in the title needs a dated plan to change it. Check that any automatic switch actually runs |
+
 ## Local and service businesses
 
 - `LocalBusiness` (or a subtype) with the name, address and phone exactly as shown on the page and on the Business Profile.
@@ -38,6 +53,12 @@ Find out, from the owner, the codebase or the response headers: the platform or 
 - A `noindex` in the raw HTML stops Google from rendering the page, so JavaScript cannot remove it later.
 - Pages that answer with a non-200 status may not be rendered at all. A single-page app must return a real 404 for unknown routes, or redirect to a URL that does.
 - Server-side rendering or pre-rendering is still the safer choice: Google says so, and most other crawlers do not run JavaScript.
+
+## Very small or brand-new sites
+
+- Scale the method down. With one article, read that one; with three fixes worth making, list three, not ten.
+- Discovery comes first: see "The site is discoverable at all" in [checks.md](checks.md).
+- Say what was checked and found sound. On a new site a clean technical base is the main technical news.
 
 ## Large sites
 

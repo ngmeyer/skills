@@ -46,15 +46,19 @@ Example rows:
 
 Everything only they can answer or supply: which of two conflicting numbers is true, who wrote an unsigned article, whether an AI-crawler block is intended, real profile URLs, a logo file, credentials.
 
-## 5. Could not check
+## 5. Checked and sound
+
+A short list of what was tested and passed, with the count (for example "5 of 5 pages indexable, real 404, single-hop redirects"). It tells the owner what not to spend time on, and it is evidence the audit looked.
+
+## 6. Could not check
 
 One line each: what was not checked, why, and the data that would close the gap. Typical entries: speed (no PageSpeed or field data), rendered HTML (no browser available), host variants (local or staging host), backlinks, Search Console Performance.
 
-## 6. How to verify
+## 7. How to verify
 
 For each P1 fix, the check that proves it worked: the command or tool, and the expected result. Example: `curl -sI <url>` shows no `X-Robots-Tag: noindex`; URL Inspection reports "URL is available to Google".
 
-## 7. What this audit cannot decide
+## 8. What this audit cannot decide
 
 The Phase 9 section: quick wins, target keywords, competitors, backlinks, AI visibility, with a free or owned source for each. No named paid product as the required next step.
 

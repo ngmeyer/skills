@@ -84,6 +84,9 @@ chk "checks: spam-policy screen" "Scaled content abuse" references/checks.md
 chk "ai-visibility: no extra requirements" "No extra requirements exist" references/ai-visibility.md
 chk "ai-visibility: the exclusion control" "Search generative AI control" references/ai-visibility.md
 chk "ai-visibility: do-not-recommend list" "Do not recommend:" references/ai-visibility.md
+chk "site-types: review and affiliate sites" "## Review and affiliate sites" references/site-types.md
+chk "checks: discoverability" "The site is discoverable at all" references/checks.md
+chk "deliverable: checked and sound" "Checked and sound" references/deliverable.md
 chk "site-types: crawl budget only at scale" "Crawl budget is a concern only at scale" references/site-types.md
 chk "site-types: pagination canonical" "Do not canonicalise page 2 to page 1" references/site-types.md
 chk "skip-list: chunking" "Chunking" references/skip-list.md

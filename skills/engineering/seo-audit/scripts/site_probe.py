@@ -82,6 +82,8 @@ def fetch(url, timeout=20, ua=UA):
         body = b""
         try:
             body = e.read(MAX_BYTES)
+            if (e.headers.get("Content-Encoding") or "").lower() == "gzip":
+                body = gzip.decompress(body)  # error pages are compressed too
         except Exception:
             pass
         return {"status": e.code, "headers": e.headers, "body": body,
@@ -145,6 +147,7 @@ class PageParser(HTMLParser):
             self.imgs += 1
             if a.get("src"):
                 self.img_srcs.append(a["src"])
+            self.img_srcs += [c.split()[0] for c in a.get("srcset", "").split(",") if c.split()]
             if "alt" not in a:
                 self.imgs_no_alt += 1
             if self._a is not None and a.get("alt"):
@@ -154,6 +157,8 @@ class PageParser(HTMLParser):
             self._buf = []
             self._stack.append("ld" if "ld+json" in kind else ("js" if not a.get("src") else "skip"))
             return
+        if tag == "source" and a.get("srcset"):  # <picture> variants
+            self.img_srcs += [c.split()[0] for c in a["srcset"].split(",") if c.split()]
         if tag in ("style", "noscript", "template"):
             self._stack.append("skip")
 
@@ -664,7 +669,8 @@ def main():
     blocked = [f"{b} ({v['purpose']})" for b, v in bots.items() if not v["homepage_allowed"]]
     print("bots blocked at /: " + (", ".join(blocked) or "none"))
     if lastmods and len(set(lastmods)) == 1 and len(lastmods) > 3:
-        print(f"sitemap: all {len(lastmods)} lastmod values are identical ({lastmods[0]}): likely not real edit dates")
+        print(f"sitemap: all {len(lastmods)} lastmod values are identical ({lastmods[0]}): "
+              "a lead. True for a site published that day; otherwise the dates are generated, not real")
     for n in sm_notes:
         print("sitemap note: " + n)
     print("\nCandidates (count, first example). Full lists: site.json -> checks")
