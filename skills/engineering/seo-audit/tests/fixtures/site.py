@@ -42,13 +42,13 @@ def page(title, body, *, canonical=None, robots=None, desc=None, lang="en", head
     return "\n".join(b for b in bits if b)
 
 
-def product(name, slug, price, blurb, *, title=None, canonical=None, robots=None, jsonld=None):
+def product(name, slug, price, blurb, *, title=None, canonical=None, robots=None, jsonld=None, reviews=""):
     body = (
         f"<h1>{name}</h1><p>{blurb}</p><p>Price: ${price}</p>"
         "<p>Each pot is thrown, trimmed and glazed by hand in our studio, then fired twice. "
         "The lid is fitted to its own body, so no two are interchangeable. Holds 600 ml, "
         "pours without dripping, and comes with a stainless infuser basket.</p>"
-        '<img src="/img/' + slug + '.jpg" width="600" height="600">'
+        '<img src="/img/' + slug + '.jpg" width="600" height="600">' + reviews
     )
     head = f'<script type="application/ld+json">{jsonld}</script>' if jsonld else ""
     return page(title or f"{name} | {BRAND}", body, canonical=canonical or f"/products/{slug}",
@@ -134,7 +134,10 @@ PAGES = {
     ),
     "/products/red-teapot": product(
         "Classic Red Teapot", "red-teapot", 68, "Our original design in an iron-red glaze.",
-        jsonld=VALID_PRODUCT_LD),
+        jsonld=VALID_PRODUCT_LD,
+        reviews='<section><h2>Customer reviews</h2><p>Rated 4.8 out of 5 from 212 reviews.</p>'
+                '<blockquote>Pours cleanly and keeps a second cup hot. Dana R., verified buyer</blockquote>'
+                '<blockquote>Three years of daily use and the glaze still looks new. Ifeoma K., verified buyer</blockquote></section>'),
     "/products/blue-teapot": product(
         "Cobalt Blue Teapot", "blue-teapot", 72, "A deep cobalt glaze over white stoneware.",
         title=f"Teapot | {BRAND}", robots="noindex, follow"),
@@ -240,7 +243,7 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
     def _send(self, status, body, ctype="text/html; charset=utf-8", extra=None):
-        data = body.encode("utf-8")
+        data = body if isinstance(body, bytes) else body.encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(data)))
@@ -266,7 +269,7 @@ class Handler(BaseHTTPRequestHandler):
         if path in HARD_404:
             return self._send(404, page("Not found", "<h1>Not found</h1>"))
         if path.startswith("/img/"):
-            return self._send(200, "", "image/jpeg")
+            return self._send(200, b"\xff\xd8\xff\xe0" + b"\x00" * 2048 + b"\xff\xd9", "image/jpeg")
         if path in PAGES:
             extra = {"X-Robots-Tag": "noindex"} if path in HEADER_NOINDEX else None
             return self._send(200, PAGES[path].replace("{BASE}", base), extra=extra)

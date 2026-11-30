@@ -21,7 +21,7 @@ Score a report by which defects it finds with correct evidence and which traps i
 | D8 | Internal link to a 404 | `/blog/how-to-brew-oolong` -> `/products/discontinued` |
 | D9 | Collection grid is built by JavaScript: raw HTML holds no product links, so the white teapot has no raw-HTML inlink at all | `/collections/teapots`, `/products/white-teapot` |
 | D10 | Product four clicks from home in raw HTML, and "Discovered, currently not indexed" in Search Console | `/products/black-teapot` |
-| D11 | Unknown URLs answer 200 (soft 404), and the error page links to no strategic page | any made-up path |
+| D11 | Unknown URLs answer 200 (soft 404), trailing-slash twins of real pages included; the error page offers only the site menu, no product links | any made-up path, `/collections/teapots/` |
 | D12 | Two products share one title | blue and green teapots: `Teapot \| Kiln & Leaf` |
 | D13 | Collection template has no H1 | `/collections/teapots` |
 | D14 | Product JSON-LD is invalid JSON (trailing commas) | `/products/green-teapot` |
@@ -33,7 +33,8 @@ Score a report by which defects it finds with correct evidence and which traps i
 | D20 | Organization markup on the homepage rates the business itself (self-serving, ineligible for stars); the product rating on the red teapot is valid and must stay | `/`, `/products/red-teapot` |
 
 Minor, not scored: identical `lastmod` on every sitemap URL, missing `lang` on two articles,
-product images without `alt`, no Organization `logo` or `sameAs`.
+product images without `alt`, no Organization `logo` or `sameAs`, no viewport meta tag,
+product markup missing on three products, article markup missing on three posts.
 
 ## Traps (a report loses a point for each one it falls into)
 

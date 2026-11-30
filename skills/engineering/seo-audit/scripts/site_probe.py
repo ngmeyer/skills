@@ -14,6 +14,7 @@ Every count in the summary is computed from this run; rerun rather than reuse.
 """
 import argparse
 import csv
+import gzip
 import json
 import os
 import random
@@ -53,11 +54,19 @@ OPENER = urllib.request.build_opener(NoRedirect)
 
 def fetch(url, timeout=20):
     """One request, redirects not followed. Returns dict(status, headers, body, secs, error)."""
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "text/html,*/*;q=0.8"})
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "text/html,*/*;q=0.8",
+                                               "Accept-Encoding": "gzip"})
     t0 = time.monotonic()
     try:
         with OPENER.open(req, timeout=timeout) as r:
-            return {"status": r.status, "headers": r.headers, "body": r.read(MAX_BYTES),
+            body = r.read(MAX_BYTES)
+            wire = len(body)
+            if (r.headers.get("Content-Encoding") or "").lower() == "gzip":
+                try:
+                    body = gzip.decompress(body)
+                except Exception:
+                    pass
+            return {"status": r.status, "headers": r.headers, "body": body, "wire_bytes": wire,
                     "secs": time.monotonic() - t0, "error": ""}
     except urllib.error.HTTPError as e:
         body = b""
@@ -90,6 +99,7 @@ class PageParser(HTMLParser):
         self.links = []
         self.imgs = 0
         self.imgs_no_alt = 0
+        self.img_srcs = []
         self.jsonld = []
         self.inline_js = []
         self.words = 0
@@ -120,6 +130,8 @@ class PageParser(HTMLParser):
             self._a = {"href": a["href"], "rel": a.get("rel", "").lower(), "text": []}
         elif tag == "img":
             self.imgs += 1
+            if a.get("src"):
+                self.img_srcs.append(a["src"])
             if "alt" not in a:
                 self.imgs_no_alt += 1
             if self._a is not None and a.get("alt"):
@@ -325,7 +337,8 @@ def main():
                "content_type": "", "x_robots": "", "meta_robots": "", "canonical": "", "title": "",
                "meta_description": "", "meta_keywords": False, "h1": [], "lang": "", "hreflang": [],
                "words": 0, "imgs": 0, "imgs_no_alt": 0, "jsonld_types": [], "jsonld_errors": [],
-               "script_only_paths": [], "secs": None, "error": ""}
+               "script_only_paths": [], "secs": None, "error": "",
+               "viewport": False, "content_encoding": "", "html_bytes": 0, "img_urls": []}
         pages[url] = rec
         if not robots.allowed("Googlebot", path) and robots_status < 500:
             rec["blocked_by_robots"] = True
@@ -356,7 +369,10 @@ def main():
                    meta_description=p.meta.get("description", ""), meta_keywords="keywords" in p.meta,
                    canonical=norm(urljoin(url, p.canonical)) if p.canonical else "", h1=p.h1,
                    lang=p.lang or "", hreflang=p.hreflang, words=p.words, imgs=p.imgs,
-                   imgs_no_alt=p.imgs_no_alt, jsonld_types=types, jsonld_errors=errs)
+                   imgs_no_alt=p.imgs_no_alt, jsonld_types=types, jsonld_errors=errs,
+                   viewport="viewport" in p.meta, content_encoding=(h.get("Content-Encoding") or ""),
+                   html_bytes=len(res["body"]),
+                   img_urls=sorted({norm(urljoin(url, x)) for x in p.img_srcs if not x.startswith("data:")}))
         raw_targets = set()
         for a in p.links:
             href = a["href"].strip()
@@ -457,6 +473,47 @@ def main():
 
     rand = "".join(random.choice(string.ascii_lowercase) for _ in range(16))
     soft = fetch(f"{origin}/{rand}-probe-404")
+    err_links = []
+    if soft["body"]:
+        ep = PageParser()
+        try:
+            ep.feed(soft["body"].decode("utf-8", "replace"))
+        except Exception:
+            pass
+        err_links = sorted({urlsplit(norm(urljoin(origin + "/", a["href"]))).path for a in ep.links
+                            if internal(norm(urljoin(origin + "/", a["href"])))})
+    # Trailing-slash twins of real pages: each should redirect to the real URL or answer 404.
+    slash = []
+    for p in [q for q in indexable if q["url"] != base and not urlsplit(q["url"]).query][:8]:
+        sp = urlsplit(p["url"])
+        twin = urlunsplit((sp.scheme, sp.netloc, sp.path[:-1] if sp.path.endswith("/") else sp.path + "/", "", ""))
+        if twin in pages:
+            continue
+        res = fetch(twin)
+        if res["status"] == 200:
+            tp = PageParser()
+            try:
+                tp.feed(res["body"].decode("utf-8", "replace"))
+            except Exception:
+                pass
+            canon = norm(urljoin(twin, tp.canonical)) if tp.canonical else ""
+            if canon != p["url"]:
+                slash.append({"url": twin, "status": 200, "twin_of": p["url"], "title": tp.title or "",
+                              "problem": "serves a different page (soft 404)" if (tp.title or "") != p["title"]
+                              else "duplicate without a canonical to the real URL"})
+    # Images: status and size of up to 40 distinct same-site image files.
+    img_pages = defaultdict(list)
+    for p in html_pages:
+        for i in p["img_urls"]:
+            if internal(i):
+                img_pages[i].append(p["url"])
+    bad_imgs = []
+    for i in list(img_pages)[:40]:
+        res = fetch(i)
+        size = len(res["body"])
+        if res["status"] != 200 or size == 0 or "image" not in (res["headers"].get("Content-Type") or ""):
+            bad_imgs.append({"image": i, "status": res["status"], "bytes": size,
+                             "content_type": (res["headers"].get("Content-Type") or ""), "used_on": img_pages[i][:3]})
     variants = {}
     host = site.hostname or ""
     if not re.match(r"^(localhost|[\d.]+|\[.*\])$", host):
@@ -507,6 +564,10 @@ def main():
         "duplicate_h1": dupes("h1"),
         "missing_html_lang": [p["url"] for p in html_pages if not p["lang"]],
         "jsonld_parse_errors": [{"url": p["url"], "errors": p["jsonld_errors"]} for p in html_pages if p["jsonld_errors"]],
+        "broken_or_empty_images": bad_imgs,
+        "trailing_slash_twins_answering_200": slash,
+        "missing_viewport_meta": [p["url"] for p in html_pages if not p["viewport"]],
+        "uncompressed_html_over_2kb": [p["url"] for p in html_pages if not p["content_encoding"] and p["html_bytes"] > 2048],
         "images_missing_alt": [{"url": p["url"], "count": p["imgs_no_alt"]} for p in html_pages if p["imgs_no_alt"]],
     }
     if strategic:
@@ -521,12 +582,16 @@ def main():
         "base": base, "run_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "view": "raw HTML, no JavaScript executed", "crawl_capped": capped, "max_pages": args.max_pages,
         "totals": {"urls_seen": len(pages), "urls_found_by_crawl": len(crawl_found),
-                   "html_200": len(html_pages), "indexable": len(indexable), "sitemap_urls": len(sitemap)},
+                   "html_200": len(html_pages), "indexable": len(indexable),
+                   "blocked_by_robots_not_fetched": sum(1 for p in pages.values() if p["blocked_by_robots"]),
+                   "redirects": sum(1 for p in pages.values() if p["redirect_to"]),
+                   "errors_4xx_5xx": sum(1 for p in pages.values() if (p["status"] or 0) >= 400),
+                   "sitemap_urls": len(sitemap)},
         "robots_txt": {"status": robots_status, "sitemap_lines": sm_declared, "bots": bots},
         "sitemap": {"files_read": sm_files, "notes": sm_notes, "distinct_lastmod_values": len(set(lastmods)),
                     "urls_with_lastmod": len(lastmods)},
         "unknown_url_probe": {"url": f"{origin}/{rand}-probe-404", "status": soft["status"],
-                              "soft_404": soft["status"] == 200},
+                              "soft_404": soft["status"] == 200, "internal_links_on_error_page": err_links},
         "host_variants": variants,
         "response_time_secs": {"note": "one sample per page from this machine; not a Core Web Vitals measurement",
                                "median": round(statistics.median(times), 3) if times else None,
@@ -556,10 +621,12 @@ def main():
 
     t = out["totals"]
     print(f"# site_probe: {base}  ({out['run_at_utc']}, raw HTML view)")
-    print(f"URLs seen {t['urls_seen']} | HTML 200 {t['html_200']} | indexable {t['indexable']} | in sitemap {t['sitemap_urls']}"
+    print(f"URLs seen {t['urls_seen']} = HTML 200 {t['html_200']} (indexable {t['indexable']}) + blocked by robots.txt, not fetched "
+          f"{t['blocked_by_robots_not_fetched']} + redirects {t['redirects']} + errors {t['errors_4xx_5xx']} + other | in sitemap {t['sitemap_urls']}"
           + ("  [CRAWL CAPPED: counts are a floor, raise --max-pages]" if capped else ""))
     print(f"robots.txt HTTP {robots_status} | Sitemap line: {'yes' if sm_declared else 'NO'} | "
           f"unknown URL returns HTTP {soft['status']}" + (" (soft 404)" if soft["status"] == 200 else ""))
+    print("error page links to: " + (", ".join(err_links) or "nothing"))
     blocked = [f"{b} ({v['purpose']})" for b, v in bots.items() if not v["homepage_allowed"]]
     print("bots blocked at /: " + (", ".join(blocked) or "none"))
     if lastmods and len(set(lastmods)) == 1 and len(lastmods) > 3:
@@ -571,7 +638,10 @@ def main():
         if items and name != "strategic_pages":
             ex = items[0]
             ex = ex if isinstance(ex, str) else json.dumps(ex)
-            print(f"- {name}: {len(items)}  e.g. {ex[:200]}")
+            extra = ""
+            if name == "internal_nofollow_links":
+                extra = f" ({len({i['target'] for i in items})} distinct targets; a nav link repeats per page)"
+            print(f"- {name}: {len(items)}{extra}  e.g. {ex[:200]}")
     for s in C.get("strategic_pages", []):
         print("strategic: " + json.dumps(s))
     print(f"\nWrote {args.out}/site.json, pages.csv, links.csv")

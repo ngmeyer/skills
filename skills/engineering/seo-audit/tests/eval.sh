@@ -151,6 +151,11 @@ t("D9 orphan without raw-HTML inlinks", C["orphans_in_sitemap_without_raw_html_i
 t("D9 script-only link paths flagged on the collection", any(x["url"] == u("/collections/teapots") for x in C["pages_with_script_only_link_paths"]))
 t("D10 deep page, depth 4", {"url": u("/products/black-teapot"), "depth": 4} in C["deep_pages_over_3_clicks"])
 t("D11 soft 404", d["unknown_url_probe"]["soft_404"] is True)
+t("D11 error page links listed, none to a product", d["unknown_url_probe"]["internal_links_on_error_page"] and not any("/products/" in x for x in d["unknown_url_probe"]["internal_links_on_error_page"]))
+t("D11 trailing-slash twin flagged as a soft 404", any(x["url"] == u("/collections/teapots/") and "soft 404" in x["problem"] for x in C["trailing_slash_twins_answering_200"]))
+t("viewport missing on all 18 pages", len(C["missing_viewport_meta"]) == 18)
+t("healthy images are not flagged", C["broken_or_empty_images"] == [])
+t("totals add up", d["totals"]["urls_seen"] == 22 and d["totals"]["blocked_by_robots_not_fetched"] == 1 and d["totals"]["redirects"] == 2 and d["totals"]["errors_4xx_5xx"] == 1)
 dt = C["duplicate_titles"]
 t("D12 duplicate title, exactly one group of two", len(dt) == 1 and sorted(dt[0]["urls"]) == [u("/products/blue-teapot"), u("/products/green-teapot")])
 t("D13 missing H1 only on the collection", C["missing_h1"] == [u("/collections/teapots")])

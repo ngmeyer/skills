@@ -81,6 +81,7 @@ Technical health says whether pages can be read. It does not say which pages can
 - **"Alternate page with proper canonical tag" is Search Console reporting success.** Parameter URLs landing there is the canonical working. It becomes a finding only when a strategic page is the alternate.
 - **A soft 404 poisons the crawl.** If unknown URLs answer 200, a crawler's "200" on a dead URL proves nothing. Read the probe's unknown-URL line first.
 - **Raw HTML is the floor, not the truth.** Google renders JavaScript; most other bots do not. A link that exists only after rendering is a risk to state with its evidence, not a certainty of invisibility.
+- **An error page can pass for a real page.** With a soft 404, trailing-slash and mistyped twins of real URLs also answer 200. Read the title of what came back, not just the status.
 - **Localhost and staging timings are not speed data.** Neither is a single lab test: prefer field data when the site has enough traffic to have it.
 - **A capped crawl gives floors.** If the probe reports the cap, write "at least N", or raise `--max-pages`.
 - **Do not strip structured data for retired rich results.** It is harmless. Say it no longer produces a visual result and move on.
@@ -96,4 +97,4 @@ Forged from a consultant-style audit prompt that circulates publicly, rewritten 
 - Added an evidence ladder with degraded modes, a "Could not check" section, and a recount step, so a missing export becomes a stated gap instead of an invented finding.
 - Corrected or dropped claims that Google's documentation does not support: see [references/sources.md](references/sources.md).
 - Added what the prompt missed: `X-Robots-Tag`, soft 404s as a crawl-validity check, the robots.txt and noindex conflict, AI crawlers split by purpose, INP and field data, self-serving review markup, retired rich results, effort and confidence columns, and a verification step.
-- Measured against the original prompt on a seeded fixture site: [tests/README.md](tests/README.md).
+- Measured against the original prompt on a seeded fixture site: [tests/README.md](tests/README.md). That first run exposed gaps in the probe (error-page links, trailing-slash twins, empty images, viewport, compression), since added.

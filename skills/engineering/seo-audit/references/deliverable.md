@@ -9,7 +9,7 @@ SEO audit: <site>            <date>
 Evidence: live raw-HTML crawl (N URLs, capped: no) · Search Console Page indexing · no PageSpeed data · no codebase
 Business: <what is sold, to whom, where>   [assumed / confirmed by owner]
 Strategic pages: <list or template names>  [assumed / confirmed by owner]
-Indexable: X of Y HTML pages
+Indexable: X of Y HTML pages fetched (+ N blocked by robots.txt and not fetched, R redirects, E errors)
 ```
 
 ## 2. The ten actions that pay the most
@@ -28,7 +28,7 @@ At most ten, one sentence each, most valuable first. Usually ten to twenty perce
   - **P4:** polish. Keep these to a short list at the end, or leave them out.
 - **Issue.** The root cause, stated once.
 - **Why it matters.** For this business, in probabilities: "the page cannot appear in results while this is in place", "makes it less likely that…".
-- **Exact fix.** What to change and where: the setting on the platform, or the file and line in the code. Include the text to write when the fix is text.
+- **Exact fix.** What to change and where: the setting on the platform, or the file and line in the code. On a custom stack with no code access, name the template or the response and give the exact output it must produce (the tag, the header, the status code). Include the text to write when the fix is text.
 - **Example.** One real URL you opened.
 - **Pages.** A count from this run. "At least N" if the crawl was capped.
 - **Effort.** S (minutes, one setting or line), M (a template change), L (new content or a build).

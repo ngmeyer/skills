@@ -28,7 +28,21 @@ Exit 0 means the contract and the probe are intact. A SKIP is not a pass.
 
 Method: two fresh agents audit the fixture with the same inputs. One gets the seed prompt this skill was forged from, verbatim; the other gets this skill. A third agent, blind to which is which, scores both reports against `ground-truth.md`: one point per defect found with correct evidence, minus one per trap.
 
-Result: pending the first run.
+### Run 1 (2026-11-30, one fixture, one run per arm)
+
+| | Defects found (of 20) | Traps fallen (of 9) | Net | Report length |
+|---|---|---|---|---|
+| Seed prompt | 20 | 2 (a wrong page count; closed on a paid-product recommendation, as the prompt instructs) | 18 | about 7,600 words |
+| Skill, V1 | 19 | 1 (a wrong word count) | 18 | about 4,000 words |
+
+Read this as a tie on detection. With a capable model and shell access, the seed prompt finds seeded technical defects as well as the skill does: the skill's checklist is not what earns its place. What differed:
+
+- The seed-prompt report ended on the advertisement, kept a self-serving rating in its paste-ready markup, advised a robots.txt block as a way to keep a page out of search, and wrote product facts the site does not state. The skill report made none of those errors.
+- The skill report was about half the length for the same coverage.
+- The seed-prompt report found things the skill's probe did not look for: no viewport tag, no compression, and what the error page links to. The skill lost half a point there. Those checks were added to the probe after this run.
+- The skill lost its other half point for questioning a product rating that the answer key called valid. The key was wrong: the fixture marked up a rating the page did not show. The fixture now shows the reviews.
+
+Limits: one site, one run per arm, and the fixture and the skill share an author, so this measures agreement with one person's idea of a defect. It is a smoke test, not a benchmark. A held-out set of real sites with known problems is the test that would settle whether the skill beats the prompt.
 
 ## What this does not test
 
