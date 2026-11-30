@@ -170,6 +170,8 @@ t("viewport missing on all 18 pages", len(C["missing_viewport_meta"]) == 18)
 t("healthy images are not flagged", C["broken_or_empty_images"] == [])
 t("D21 Bingbot user agent refused, others served", [x["bot"] for x in C["bot_user_agents_treated_differently"]] == ["Bingbot"] and d["bot_user_agent_responses"]["Bingbot"]["status"] == 403)
 t("no false alarms: snippets, dead anchors, pagination canonicals", C["snippet_restricted_pages"] == [] and C["anchors_without_crawlable_href"] == [] and C["paginated_pages_canonicalised_elsewhere"] == [])
+t("strategic rows carry inlink sources and homepage flag", all("inlink_sources" in s and "linked_from_homepage" in s for s in C["strategic_pages"]))
+t("no false alarms: host variants, parameter twins", C["host_variants_answering_200_without_redirect"] == [] and C["indexable_parameter_urls_without_canonical"] == [])
 t("totals add up", d["totals"]["urls_seen"] == 22 and d["totals"]["blocked_by_robots_not_fetched"] == 1 and d["totals"]["redirects"] == 2 and d["totals"]["errors_4xx_5xx"] == 1)
 dt = C["duplicate_titles"]
 t("D12 duplicate title, exactly one group of two", len(dt) == 1 and sorted(dt[0]["urls"]) == [u("/products/blue-teapot"), u("/products/green-teapot")])

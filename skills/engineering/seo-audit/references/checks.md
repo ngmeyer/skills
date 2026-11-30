@@ -25,7 +25,7 @@ Probe names in `code` are keys under `checks` in `site.json`.
 | Strategic page missing from the sitemap | `indexable_pages_missing_from_sitemap` against the strategic list | P2 |
 | `lastmod` not real | Every value identical, or all equal to today, on a site that was not published that day. In the code, look for one constant or a build timestamp feeding every date. Google uses `lastmod` only when it is consistently accurate | P3 |
 | Blocked by robots.txt and also noindex or canonicalised | A blocked page's tags are never read. Pick one mechanism | P2 |
-| Host and protocol variants | `host_variants`: http and https, www and bare, each reaching the final URL in one permanent hop | P2 if chained |
+| Host and protocol variants | `host_variants_answering_200_without_redirect` and `host_variants`: http and https, www and bare, each reaching the final URL in one permanent hop | P2 if chained |
 | Redirect chains, and temporary redirects on permanent moves | `redirect_chains_or_temporary_redirects` | P2 on strategic targets |
 | Soft 404 | `unknown_url_probe.soft_404`. Unknown URLs must answer 404 or 410. `internal_links_on_error_page` shows whether the error page leads anywhere useful beyond the menu | P2 |
 | Trailing-slash twins | `trailing_slash_twins_answering_200`. The twin of a real URL should redirect to it or answer 404, not serve a second copy or an error page with status 200. Usually the same root cause as the soft 404: report once | P2 |
@@ -48,6 +48,7 @@ Probe names in `code` are keys under `checks` in `site.json`.
 | Links to parameter, http or non-canonical URLs | `internal_links_with_tracking_params_or_http`, plus link targets whose canonical differs | P3 |
 | Orphans | `orphans_in_sitemap_without_raw_html_inlinks`, plus Search Console URLs absent from the crawl. Find the cause before reporting (often a JavaScript-built listing) | P1 or P2 |
 | Depth | `deep_pages_over_3_clicks`. More than three clicks from the homepage is a heuristic, not a rule: report it for strategic pages | P2 |
+| Strategic page not linked from the homepage or site menu | `strategic_pages[].linked_from_homepage` and `inlink_sources`. The homepage and menu say what the site thinks matters; a money page absent from both is under-linked whatever its inlink count | P2 |
 | Few inbound links to a strategic page | `inlinks` in `pages.csv`. For each, propose three to five source pages on the same topic and the sentence where the link goes | P2 |
 | Generic or empty anchors | `generic_or_empty_anchors`. Report those pointing at strategic pages | P3 |
 
@@ -61,6 +62,7 @@ Anchor guidance: describe the target in the words a searcher would use. Do not g
 | Title vague, or the subject buried | Read it. Give the replacement text | P3 |
 | H1 missing on a template | `missing_h1`. Give the text and the tag | P3 |
 | Meta description missing or duplicated on strategic pages | `missing_meta_description`, `duplicate_meta_descriptions` | P4 |
+| Parameter URLs indexable without a canonical | `indexable_parameter_urls_without_canonical`: `?redirectTo=`, `?source=` and similar twins that neither canonicalise nor carry noindex | P3, P2 when they are many |
 | Duplicate or near-duplicate pages | Same title, H1 and body across URLs with no canonical between them | P2 |
 | Thin pages | Read the page against its query. The probe's word count is a lead only | P2 |
 | Broken or empty images | `broken_or_empty_images`: an image URL that errors or returns no bytes. On a product template this is a sales problem before it is a search one | P2 |

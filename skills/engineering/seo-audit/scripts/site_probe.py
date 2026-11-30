@@ -423,6 +423,9 @@ def main():
         if u not in pages:
             visit(u, depth[u])
     crawl_found = set(pages)
+    for s_ in [norm(urljoin(base, x)) for x in args.strategic]:
+        if s_ not in pages and internal(s_):
+            visit(s_, -1)
     # Sitemap URLs the crawl never reached still get fetched: they are the orphan candidates.
     for u in sitemap:
         if u not in pages and internal(u) and len(pages) < args.max_pages + 500:
@@ -476,7 +479,8 @@ def main():
             v = p[field] if isinstance(p[field], str) else " | ".join(p[field])
             if v.strip():
                 groups[v.strip().lower()].append(p["url"])
-        return [{"value": k, "urls": v} for k, v in groups.items() if len(v) > 1]
+        return [{"value": k, "urls": v} for k, v in groups.items()
+                if len({urlsplit(x).path for x in v}) > 1]  # parameter twins of one path are reported separately
 
     link_issues = []
     for l in links:
@@ -559,6 +563,10 @@ def main():
             variants[v] = hops_
 
     strategic = [norm(urljoin(base, s)) for s in args.strategic]
+    linked_anywhere = {urlsplit(l["target"]).path.rstrip("/") for l in links if l["internal"]}
+    for p in html_pages:  # a path some other page links in raw HTML is not script-only
+        p["script_only_paths"] = [x for x in p["script_only_paths"] if x.rstrip("*").rstrip("/") not in linked_anywhere
+                                  or x.endswith("*")]
     lastmods = [m for m in sitemap.values() if m]
     times = [p["secs"] for p in html_pages if p["secs"] is not None]
     C = {
@@ -594,6 +602,10 @@ def main():
         "duplicate_h1": dupes("h1"),
         "missing_html_lang": [p["url"] for p in html_pages if not p["lang"]],
         "jsonld_parse_errors": [{"url": p["url"], "errors": p["jsonld_errors"]} for p in html_pages if p["jsonld_errors"]],
+        "host_variants_answering_200_without_redirect": [v for v, h in variants.items()
+                                                         if len(h) == 1 and h[0].endswith("[200]") and norm(v) != base],
+        "indexable_parameter_urls_without_canonical": [p["url"] for p in indexable
+                                                       if urlsplit(p["url"]).query and not p["canonical"]],
         "snippet_restricted_pages": [{"url": p["url"], "directives": (p["meta_robots"] + " " + p["x_robots"]).strip()}
                                      for p in indexable if "nosnippet" in directives(p) or "max-snippet:0" in directives(p)],
         "bot_user_agents_treated_differently": [{"bot": k, **v} for k, v in bot_ua.items() if v["differs_from_browser"]],
@@ -608,8 +620,10 @@ def main():
     }
     if strategic:
         C["strategic_pages"] = [
-            {"url": u, **({k: pages[u][k] for k in ("status", "indexability", "depth", "inlinks", "in_sitemap", "title")}
-                          if u in pages else {"status": "not found by crawl or sitemap"})} for u in strategic]
+            {"url": u, **({**{k: pages[u][k] for k in ("status", "indexability", "depth", "inlinks", "in_sitemap", "title")},
+                           "redirect_to": pages[u]["redirect_to"], "linked_from_homepage": base in inlinks[u],
+                           "inlink_sources": sorted(inlinks[u])[:10]}
+                          if u in pages else {"status": "not fetched (off-site or over the cap)"})} for u in strategic]
     jsonld_by_type = defaultdict(int)
     for p in html_pages:
         for t in set(p["jsonld_types"]):
@@ -663,7 +677,7 @@ def main():
           + ("  [CRAWL CAPPED: counts are a floor, raise --max-pages]" if capped else ""))
     print(f"robots.txt HTTP {robots_status} | Sitemap line: {'yes' if sm_declared else 'NO'} | "
           f"unknown URL returns HTTP {soft['status']}" + (" (soft 404)" if soft["status"] == 200 else ""))
-    print("error page links to: " + (", ".join(err_links) or "nothing"))
+    print(f"error page: {len(err_links)} internal links" + (" (menu and footer count too; see site.json)" if err_links else ""))
     if not variants:
         print("host variants (http/https, www/bare): NOT CHECKED on a local or IP host")
     blocked = [f"{b} ({v['purpose']})" for b, v in bots.items() if not v["homepage_allowed"]]

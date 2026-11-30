@@ -56,6 +56,8 @@ Run each phase against [references/checks.md](references/checks.md), which lists
 - **Phase 6, structured data.** One answer per template with JSON-LD ready to paste, built only from facts on the page: [references/structured-data.md](references/structured-data.md). Fix errors; keep valid ratings; flag markup for rich results that no longer exist.
 - **Phase 7, trust.** Read the homepage, About, Contact, legal pages and five to eight articles yourself. Real people, real dates, numbers that agree across pages, disclosed methods on comparisons, first-hand experience. Screen for the patterns Google's spam policies name (mass-produced pages, doorway pages, third-party content trading on the site's standing).
 
+When Phases 2 to 6 come back clean, say so and move the effort to reading: which pages the homepage and menu link to, pages that compete for one intent, pages written around a query phrasing, and what the trust pages actually say. On a well-built site that is where the findings are.
+
 AI crawlers are a decision, not a default. Separate search and user-fetch bots (blocking them removes the site from AI answers) from training bots (blocking them is a policy choice). Report which are blocked and ask whether it is intended. For Google's AI features there is nothing extra to optimize: an indexed page that can show a snippet is eligible. What can block a site, what studies have measured, and which "AI SEO" tactics to leave alone: [references/ai-visibility.md](references/ai-visibility.md).
 
 ## Phase 8: the deliverable
