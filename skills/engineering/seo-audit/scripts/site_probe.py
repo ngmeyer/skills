@@ -407,6 +407,7 @@ def main():
         found |= {a + "*" for a in re.findall(r"""["'](/[A-Za-z0-9_\-./]+/)["']\s*\+""", js)}
         found -= {x[:-1] for x in found if x.endswith("*")}
         rec["script_only_paths"] = sorted(x for x in found if x.rstrip("*") not in raw_targets
+                                          and x.rstrip("/") != urlsplit(url).path.rstrip("/")
                                           and not re.search(r"\.(js|css|png|jpe?g|svg|webp|woff2?|json|ico)$", x))[:20]
 
     while queue:
@@ -540,11 +541,13 @@ def main():
     host = site.hostname or ""
     if not re.match(r"^(localhost|[\d.]+|\[.*\])$", host):
         bare = host[4:] if host.startswith("www.") else host
-        for v in (f"http://{bare}/", f"http://www.{bare}/", f"https://{bare}/", f"https://www.{bare}/"):
+        # www twins only make sense for an apex domain (or a host that already uses www)
+        names = [bare, f"www.{bare}"] if host.startswith("www.") or bare.count(".") == 1 else [bare]
+        for v in [f"{sch}://{n}/" for sch in ("http", "https") for n in names]:
             hops_, cur = [], v
             for _ in range(6):
                 res = fetch(cur, timeout=10)
-                hops_.append(f"{cur} [{res['status'] or res['error']}]")
+                hops_.append(f"{cur} [{res['status'] or 'NOT REACHABLE FROM HERE, not a site finding: ' + res['error'][:80]}]")
                 if res["status"] not in (301, 302, 303, 307, 308):
                     break
                 cur = urljoin(cur, res["headers"].get("Location", ""))
@@ -555,7 +558,7 @@ def main():
     times = [p["secs"] for p in html_pages if p["secs"] is not None]
     C = {
         "non_indexable_pages": [{"url": p["url"], "why": p["indexability"], "in_sitemap": p["in_sitemap"]}
-                                for p in pages.values() if p["indexability"] != "indexable"],
+                                for p in pages.values() if p["indexability"] not in ("indexable", "not HTML")],
         "sitemap_urls_not_indexable": [{"url": u, "why": pages[u]["indexability"]} for u in sitemap
                                        if u in pages and pages[u]["indexability"] != "indexable"],
         "indexable_pages_missing_from_sitemap": [p["url"] for p in indexable if not p["in_sitemap"]] if sitemap else [],
