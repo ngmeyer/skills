@@ -34,6 +34,12 @@ python3 scripts/site_probe.py https://www.example.com \
 | Links | Top linked pages and linking sites. A first look at backlinks, free. |
 | URL Inspection | The rendered HTML Google saw for one URL. The best check for JavaScript questions when no browser is available. |
 | Core Web Vitals | Field data grouped by URL pattern. |
+| Manual actions, Security issues | Check before anything else. A manual action outranks every technical finding. |
+| Crawl Stats (Settings) | How Google's crawling met the server: response codes, response time, host status. |
+| Search generative AI (Settings) | Whether the site is included in or excluded from AI Overviews and AI Mode. |
+| Generative AI performance | Impressions in Google's AI features by page, country and device. |
+
+In the Performance report, the branded queries filter separates people who already know the brand from people who do not. Quick wins come from the non-branded side. Query groups (in Insights) cluster variants of the same question.
 
 ## Speed
 

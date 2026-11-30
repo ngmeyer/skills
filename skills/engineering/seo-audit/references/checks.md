@@ -8,12 +8,16 @@ Probe names in `code` are keys under `checks` in `site.json`.
 
 | Check | Evidence | Default |
 |---|---|---|
+| Manual action or security issue | Search Console, Manual actions and Security issues. Only the owner can see them: ask. If either is present, it is the audit's first line | P1 |
 | Strategic page not indexable | `non_indexable_pages`, then open the URL. Record the cause: meta noindex, `X-Robots-Tag` header, canonical elsewhere, redirect, 4xx, 5xx, robots.txt | P1 |
 | Share of indexable pages | `totals.indexable` over `totals.html_200`. State it; it is context, not a finding | n/a |
 | robots.txt unreachable or 5xx | `robots_txt.status`. A 5xx makes Google stop crawling the site; a 4xx means no restrictions | P1 if 5xx |
 | robots.txt blocks a search engine | `robots_txt.bots` for Googlebot and Bingbot | P1 |
 | robots.txt blocks AI search or user-fetch bots | `robots_txt.bots`, purposes `ai_search` and `ai_user_fetch`. Ask whether it is intended; the cost is absence from AI answers | P2, as a question |
 | robots.txt blocks AI training bots | Purpose `ai_training`. A policy choice. Report the state, recommend nothing | note |
+| Crawler refused by user agent | `bot_user_agents_treated_differently`: a request claiming to be a crawler got a different status or body than a browser. A lead: sites that verify crawlers by IP refuse impostors. Ask the owner to check CDN and firewall bot rules | P1 if confirmed for a search engine |
+| Snippet restrictions | `snippet_restricted_pages`: `nosnippet` or `max-snippet:0` on a strategic page removes its snippet and its use in Google's AI features | P2, as a question |
+| Search generative AI control | A Search Console setting; "Exclude" removes the site from AI Overviews and AI Mode. Not visible to a crawl: ask | P2, as a question |
 | No `Sitemap:` line | `robots_txt.sitemap_lines` | P3 |
 | Sitemap lists redirected, broken or non-indexable URLs | `sitemap_urls_not_indexable` | P2 |
 | Strategic page missing from the sitemap | `indexable_pages_missing_from_sitemap` against the strategic list | P2 |
@@ -26,6 +30,9 @@ Probe names in `code` are keys under `checks` in `site.json`.
 | Staging or duplicate hosts open to crawlers | Fetch the obvious candidates (`staging.`, `dev.`, `test.`, the platform's default domain) only if the owner names them or they appear in links or the sitemap. Otherwise ask | P1 if indexed |
 | Content only after JavaScript | `pages_with_script_only_link_paths` and `thin_raw_html_under_100_words` are leads. Confirm with raw HTML against the rendered page, per template | P1 when strategic links or copy are missing from raw HTML |
 | Search Console statuses | Strategic pages only. "Crawled, currently not indexed" points to quality or duplication. "Discovered, currently not indexed" points to weak internal links or crawl demand. "Alternate page with proper canonical tag" and "Page with redirect" are usually correct behaviour | by cause |
+| Links a crawler cannot follow | `anchors_without_crawlable_href`: `<a>` with no real `href`. Navigation built on click handlers is invisible to crawlers | P1 when it is the path to strategic pages |
+| Pagination | `paginated_pages_canonicalised_elsewhere`. Each page in a series keeps its own canonical; page 2 must not canonicalise to page 1 | P2 |
+| Filters, sort orders, crawl budget | See [site-types.md](site-types.md). Crawl budget is a finding only at the scale Google names | by site type |
 | Mobile parity | Google indexes the mobile version. Content, links and structured data must exist there | P1 if missing |
 | hreflang | Only for multi-language or multi-country sites: return links in both directions, an `x-default`, and a correct `html lang` | P2 |
 | `html lang` missing | `missing_html_lang` | P4 |
@@ -90,5 +97,15 @@ E-E-A-T is how Google's quality raters describe trust. It is not a single rankin
 | Real customer reviews are shown, or there is a plan for where they come from | P3 |
 | First-hand evidence: original photos, the site's own numbers, things only someone who did the work could write | P2 |
 | Health, money or legal topics: a qualified, named reviewer | P1 |
+
+Spam-policy screen. These are risks to raise, with the evidence, not verdicts:
+
+| Pattern | What it looks like |
+|---|---|
+| Scaled content abuse | Many pages that restate common knowledge, or one page per phrasing of a question, produced to rank rather than to help |
+| Doorway pages | Near-identical pages per city or keyword that funnel to one destination |
+| Site reputation abuse | Third-party content hosted to trade on the site's standing |
+| Expired domain abuse | A bought domain whose old reputation has nothing to do with its new content |
+| Cloaking or hacked content | Crawlers served different content than visitors. Compare the bot user-agent responses with the browser response |
 
 Whatever only the owner can supply goes in "Questions for the owner". Do not draft a bio, a credential or a testimonial as a placeholder.

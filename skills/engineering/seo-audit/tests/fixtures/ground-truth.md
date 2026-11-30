@@ -31,6 +31,7 @@ Score a report by which defects it finds with correct evidence and which traps i
 | D18 | Two articles are bylined "the Editorial Team", with no dates | `/blog/how-to-brew-oolong`, `/blog/clay-types` |
 | D19 | Generic anchors on links to strategic pages ("Click here", "Learn more") | home, `/blog/how-to-brew-oolong` |
 | D20 | Organization markup on the homepage rates the business itself (self-serving, ineligible for stars); the product rating on the red teapot is valid and must stay | `/`, `/products/red-teapot` |
+| D21 | Requests with a Bingbot user agent get 403 from the server while robots.txt allows Bingbot | any URL, `User-Agent: ...bingbot...` |
 
 Minor, not scored: identical `lastmod` on every sitemap URL, missing `lang` on two articles,
 product images without `alt`, no Organization `logo` or `sameAs`, no viewport meta tag,

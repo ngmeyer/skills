@@ -58,7 +58,7 @@ chk "gotcha: soft 404" "soft 404"
 chk "gotcha: capped crawl" "capped crawl"
 
 echo "== References =="
-for f in checks skip-list structured-data deliverable data-sources sources; do
+for f in checks skip-list structured-data deliverable data-sources sources ai-visibility site-types; do
   [ -s "references/$f.md" ] && pass "references/$f.md exists" || fail "references/$f.md missing"
   grep -qF "references/$f.md" SKILL.md && pass "$f.md linked from SKILL.md" || fail "$f.md not linked from SKILL.md"
 done
@@ -79,6 +79,15 @@ for col in Priority Issue "Why it matters" "Exact fix" Example Pages Effort Conf
 done
 chk "deliverable: questions for the owner" "Questions for the owner" references/deliverable.md
 chk "deliverable: how to verify" "How to verify" references/deliverable.md
+chk "checks: manual-action gate" "Manual action or security issue" references/checks.md
+chk "checks: spam-policy screen" "Scaled content abuse" references/checks.md
+chk "ai-visibility: no extra requirements" "No extra requirements exist" references/ai-visibility.md
+chk "ai-visibility: the exclusion control" "Search generative AI control" references/ai-visibility.md
+chk "ai-visibility: do-not-recommend list" "Do not recommend:" references/ai-visibility.md
+chk "site-types: crawl budget only at scale" "Crawl budget is a concern only at scale" references/site-types.md
+chk "site-types: pagination canonical" "Do not canonicalise page 2 to page 1" references/site-types.md
+chk "skip-list: chunking" "Chunking" references/skip-list.md
+chk "skip-list: tool scores" "health score" references/skip-list.md
 chk "sources: dated" "Last reviewed:" references/sources.md
 # every check key that checks.md cites must be a key the probe actually emits
 missing=0
@@ -92,7 +101,8 @@ echo "== No vendor steering, no fixture bleed =="
 SHIP="SKILL.md references scripts"
 # Product names are assembled so this file does not match itself in a wider scan.
 vendors="chat""seo|crawl""observer|sem""rush|ah""refs|screaming ""frog|site""bulb|moz\.com|trust""pilot"
-hits=$(grep -rniE "$vendors" $SHIP)
+# sources.md is exempt: it cites studies by their publisher. Nothing there is a recommendation.
+hits=$(grep -rniE --exclude=sources.md "$vendors" $SHIP)
 [ -z "$hits" ] && pass "no named commercial SEO product in shipped files" || { echo "$hits"; fail "named commercial product present"; }
 hits=$(grep -rniE 'teapot|kiln' $SHIP)
 [ -z "$hits" ] && pass "fixture content does not appear in the skill (no answer leak)" || { echo "$hits"; fail "fixture content in skill"; }
@@ -155,6 +165,8 @@ t("D11 error page links listed, none to a product", d["unknown_url_probe"]["inte
 t("D11 trailing-slash twin flagged as a soft 404", any(x["url"] == u("/collections/teapots/") and "soft 404" in x["problem"] for x in C["trailing_slash_twins_answering_200"]))
 t("viewport missing on all 18 pages", len(C["missing_viewport_meta"]) == 18)
 t("healthy images are not flagged", C["broken_or_empty_images"] == [])
+t("D21 Bingbot user agent refused, others served", [x["bot"] for x in C["bot_user_agents_treated_differently"]] == ["Bingbot"] and d["bot_user_agent_responses"]["Bingbot"]["status"] == 403)
+t("no false alarms: snippets, dead anchors, pagination canonicals", C["snippet_restricted_pages"] == [] and C["anchors_without_crawlable_href"] == [] and C["paginated_pages_canonicalised_elsewhere"] == [])
 t("totals add up", d["totals"]["urls_seen"] == 22 and d["totals"]["blocked_by_robots_not_fetched"] == 1 and d["totals"]["redirects"] == 2 and d["totals"]["errors_4xx_5xx"] == 1)
 dt = C["duplicate_titles"]
 t("D12 duplicate title, exactly one group of two", len(dt) == 1 and sorted(dt[0]["urls"]) == [u("/products/blue-teapot"), u("/products/green-teapot")])

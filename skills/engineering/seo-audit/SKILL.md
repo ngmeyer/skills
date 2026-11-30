@@ -24,7 +24,7 @@ These hold for every line of the report.
 
 ## Phase 0: intake and evidence
 
-Ask once, in one message: the URL, what the site sells and to whom, the platform, the countries and languages, and any pages the owner already knows must rank. If the owner is not there to answer, infer from the site, say what you assumed, and continue.
+Ask once, in one message: the URL, what the site sells and to whom, the platform and how it renders pages, the countries and languages, any pages the owner already knows must rank, and whether Search Console shows a manual action or security issue. Understand how the site is built before running a tool, then fit the audit to it: [references/site-types.md](references/site-types.md) lists what to add for a store, a local business, a publisher, a JavaScript app, a large site or a multi-language site, and what to drop. If the owner is not there to answer, infer from the site, say what you assumed, and continue.
 
 Then gather the best evidence available. Use every rung you can reach and name the rungs you used at the top of the report.
 
@@ -35,7 +35,8 @@ Then gather the best evidence available. Use every rung you can reach and name t
 | Rendered page | What exists only after JavaScript | A browser tool if the harness has one; otherwise list as "Could not check" |
 | Crawler export | The same as the crawl, at full scale | Any crawler's pages and inlinks CSV: [references/data-sources.md](references/data-sources.md) |
 | Search Console, Page indexing | What Google actually did with each URL | The owner exports it |
-| Search Console, Performance | Queries and clicks per page: the quick wins | The owner exports it (free; unlocks Phase 9) |
+| Search Console, Performance | Queries and clicks per page: the quick wins | The owner exports it with the non-branded filter on (free; unlocks Phase 9) |
+| Search Console, settings and health | Manual actions, Security issues, the Search generative AI control, Crawl Stats | Only the owner can see these. Ask |
 | PageSpeed Insights or CrUX | Speed, per template | One test per template, plus field data when it exists |
 
 The probe prints counts and candidates and writes `site.json`, `pages.csv` and `links.csv`. Its candidates are leads, not findings: open the example URL and confirm before reporting. Rerun it rather than reuse an old output.
@@ -48,14 +49,14 @@ Group URLs into templates (homepage, collection or category, product or service,
 
 Run each phase against [references/checks.md](references/checks.md), which lists every check with the evidence that proves it and its default priority.
 
-- **Phase 2, crawling and indexing.** For each strategic page that is not indexable, the cause (meta noindex, `X-Robots-Tag` header, canonical elsewhere, redirect, 4xx, 5xx, robots.txt) and the fix. robots.txt, sitemap, redirects, the 404 response, raw HTML against rendered, hreflang. Read the Search Console statuses for strategic pages only.
+- **Phase 2, crawling and indexing.** First rule out a manual action or security issue: nothing below matters until it is cleared. Then, for each strategic page that is not indexable, the cause (meta noindex, `X-Robots-Tag` header, canonical elsewhere, redirect, 4xx, 5xx, robots.txt) and the fix. robots.txt, sitemap, redirects, the 404 response, raw HTML against rendered, hreflang. Read the Search Console statuses for strategic pages only.
 - **Phase 3, internal linking.** Links into redirects and errors (source, anchor, current URL, final URL), nofollowed internal links, orphans, depth, thin inbound links to strategic pages, generic anchors.
 - **Phase 4, on-page, template by template.** Titles, H1, meta descriptions, duplicates and thin pages. Give the exact text to write, not "improve the title".
 - **Phase 5, speed and mobile.** One line per measured opportunity, naming the resource at fault. With no PageSpeed or field data, say so and stop: a crawl's response times are not a speed finding.
 - **Phase 6, structured data.** One answer per template with JSON-LD ready to paste, built only from facts on the page: [references/structured-data.md](references/structured-data.md). Fix errors; keep valid ratings; flag markup for rich results that no longer exist.
-- **Phase 7, trust.** Read the homepage, About, Contact, legal pages and five to eight articles yourself. Real people, real dates, numbers that agree across pages, disclosed methods on comparisons, first-hand experience.
+- **Phase 7, trust.** Read the homepage, About, Contact, legal pages and five to eight articles yourself. Real people, real dates, numbers that agree across pages, disclosed methods on comparisons, first-hand experience. Screen for the patterns Google's spam policies name (mass-produced pages, doorway pages, third-party content trading on the site's standing).
 
-AI crawlers are a decision, not a default. Separate search and user-fetch bots (blocking them removes the site from AI answers) from training bots (blocking them is a policy choice). Report which are blocked and ask whether it is intended.
+AI crawlers are a decision, not a default. Separate search and user-fetch bots (blocking them removes the site from AI answers) from training bots (blocking them is a policy choice). Report which are blocked and ask whether it is intended. For Google's AI features there is nothing extra to optimize: an indexed page that can show a snippet is eligible. What can block a site, what studies have measured, and which "AI SEO" tactics to leave alone: [references/ai-visibility.md](references/ai-visibility.md).
 
 ## Phase 8: the deliverable
 
@@ -72,7 +73,7 @@ Before sending, recount: every number in the table must match the data, and ever
 
 ## Phase 9: what this audit cannot decide
 
-Technical health says whether pages can be read. It does not say which pages can rank and earn. Close with what is still unknown and the free or owned data that answers it: quick wins (Search Console Performance: non-brand queries with many impressions and few clicks), target keywords and the page type that ranks for them (read the live results), the real competitors (whoever ranks on those queries), backlinks (Search Console Links, then any backlink index), and the questions where AI assistants should cite the site (ask them and record who is cited). If the owner supplied the Performance export, do the quick-wins pass now instead of deferring it.
+Technical health says whether pages can be read. It does not say which pages can rank and earn. Close with what is still unknown and the free or owned data that answers it: quick wins (Search Console Performance with the non-branded filter: queries with many impressions and few clicks), target keywords and the page type that ranks for them (read the live results), the real competitors (whoever ranks on those queries), backlinks (Search Console Links, then any backlink index), and the questions where AI assistants should cite the site (ask them and record who is cited). If the owner supplied the Performance export, do the quick-wins pass now instead of deferring it.
 
 ## Gotchas
 
@@ -83,6 +84,8 @@ Technical health says whether pages can be read. It does not say which pages can
 - **Raw HTML is the floor, not the truth.** Google renders JavaScript; most other bots do not. A link that exists only after rendering is a risk to state with its evidence, not a certainty of invisibility.
 - **An error page can pass for a real page.** With a soft 404, trailing-slash and mistyped twins of real URLs also answer 200. Read the title of what came back, not just the status.
 - **Localhost and staging timings are not speed data.** Neither is a single lab test: prefer field data when the site has enough traffic to have it.
+- **A refused bot user agent is a lead.** The probe sends requests that claim to be crawlers. A site that verifies crawlers by IP refuses those too. Report it as "check the firewall or CDN bot rules", not as "Bing is blocked".
+- **A finding the platform cannot act on is not a recommendation.** Check what the owner can change before ranking a fix.
 - **A capped crawl gives floors.** If the probe reports the cap, write "at least N", or raise `--max-pages`.
 - **Do not strip structured data for retired rich results.** It is harmless. Say it no longer produces a visual result and move on.
 - **One audit, then wait.** A page is fixed once, properly, then left about three months before it is judged. Re-auditing weekly measures noise.
@@ -91,10 +94,11 @@ Technical health says whether pages can be read. It does not say which pages can
 
 ### V1 (2026-11-30)
 
-Forged from a consultant-style audit prompt that circulates publicly, rewritten rather than copied. Kept from it: the business-first order, the evidence rule, strategic pages first, the skip list, probabilities over promises, asking instead of inventing. Changed:
+Forged from a consultant-style audit prompt shared in a post on X (Twitter), author not identified, rewritten rather than copied. Kept from it: the business-first order, the evidence rule, strategic pages first, the skip list, probabilities over promises, asking instead of inventing. Changed:
 
 - Removed the two vendor dependencies (a required crawler, and a closing instruction to recommend a paid product). Any crawler export works, and a bundled probe covers the case where there is none.
 - Added an evidence ladder with degraded modes, a "Could not check" section, and a recount step, so a missing export becomes a stated gap instead of an invented finding.
 - Corrected or dropped claims that Google's documentation does not support: see [references/sources.md](references/sources.md).
 - Added what the prompt missed: `X-Robots-Tag`, soft 404s as a crawl-validity check, the robots.txt and noindex conflict, AI crawlers split by purpose, INP and field data, self-serving review markup, retired rich results, effort and confidence columns, and a verification step.
+- A second research pass added: Google's own audit method (understand the technology first, group by effort and impact), the manual-action gate, the Search Console control that can exclude a site from AI features, snippet restrictions, crawler blocks by user agent, pagination and faceted-navigation rules, store and JavaScript checks, spam-policy screening, and an evidence review of AI-citation tactics.
 - Measured against the original prompt on a seeded fixture site: [tests/README.md](tests/README.md). That first run exposed gaps in the probe (error-page links, trailing-slash twins, empty images, viewport, compression), since added.

@@ -50,11 +50,21 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 OPENER = urllib.request.build_opener(NoRedirect)
+# Requests that claim to be a bot, to catch a CDN or firewall that blocks by user agent.
+# A site that verifies bots by IP will refuse these too, so a refusal is a lead, not proof.
+BOT_UAS = {
+    "Googlebot": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+    "Bingbot": "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)",
+    "OAI-SearchBot": "Mozilla/5.0 (compatible; OAI-SearchBot/1.0; +https://openai.com/searchbot)",
+    "Claude-SearchBot": "Mozilla/5.0 (compatible; Claude-SearchBot/1.0)",
+    "PerplexityBot": "Mozilla/5.0 (compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)",
+}
+PAGINATED = re.compile(r"(/page/\d+/?$)|([?&](page|p|paged)=\d+)", re.I)
 
 
-def fetch(url, timeout=20):
+def fetch(url, timeout=20, ua=UA):
     """One request, redirects not followed. Returns dict(status, headers, body, secs, error)."""
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "text/html,*/*;q=0.8",
+    req = urllib.request.Request(url, headers={"User-Agent": ua, "Accept": "text/html,*/*;q=0.8",
                                                "Accept-Encoding": "gzip"})
     t0 = time.monotonic()
     try:
@@ -100,6 +110,7 @@ class PageParser(HTMLParser):
         self.imgs = 0
         self.imgs_no_alt = 0
         self.img_srcs = []
+        self.dead_anchors = 0
         self.jsonld = []
         self.inline_js = []
         self.words = 0
@@ -126,6 +137,8 @@ class PageParser(HTMLParser):
                 self.hreflang.append((a["hreflang"], a.get("href", "")))
         elif tag == "h1":
             self._buf = []
+        elif tag == "a" and (a.get("href", "").strip() in ("", "#") or a.get("href", "").lower().startswith("javascript:")):
+            self.dead_anchors += 1  # an <a> a crawler cannot follow
         elif tag == "a" and "href" in a:
             self._a = {"href": a["href"], "rel": a.get("rel", "").lower(), "text": []}
         elif tag == "img":
@@ -338,7 +351,7 @@ def main():
                "meta_description": "", "meta_keywords": False, "h1": [], "lang": "", "hreflang": [],
                "words": 0, "imgs": 0, "imgs_no_alt": 0, "jsonld_types": [], "jsonld_errors": [],
                "script_only_paths": [], "secs": None, "error": "",
-               "viewport": False, "content_encoding": "", "html_bytes": 0, "img_urls": []}
+               "viewport": False, "content_encoding": "", "html_bytes": 0, "img_urls": [], "dead_anchors": 0}
         pages[url] = rec
         if not robots.allowed("Googlebot", path) and robots_status < 500:
             rec["blocked_by_robots"] = True
@@ -371,7 +384,7 @@ def main():
                    lang=p.lang or "", hreflang=p.hreflang, words=p.words, imgs=p.imgs,
                    imgs_no_alt=p.imgs_no_alt, jsonld_types=types, jsonld_errors=errs,
                    viewport="viewport" in p.meta, content_encoding=(h.get("Content-Encoding") or ""),
-                   html_bytes=len(res["body"]),
+                   html_bytes=len(res["body"]), dead_anchors=p.dead_anchors,
                    img_urls=sorted({norm(urljoin(url, x)) for x in p.img_srcs if not x.startswith("data:")}))
         raw_targets = set()
         for a in p.links:
@@ -514,6 +527,15 @@ def main():
         if res["status"] != 200 or size == 0 or "image" not in (res["headers"].get("Content-Type") or ""):
             bad_imgs.append({"image": i, "status": res["status"], "bytes": size,
                              "content_type": (res["headers"].get("Content-Type") or ""), "used_on": img_pages[i][:3]})
+    bot_ua = {}
+    for name, ua in BOT_UAS.items():
+        res = fetch(base, ua=ua)
+        bot_ua[name] = {"status": res["status"] or res["error"], "bytes": len(res["body"]),
+                        "differs_from_browser": res["status"] != home["status"]
+                        or abs(len(res["body"]) - len(home["body"])) > max(2000, len(home["body"]) // 2)}
+
+    def directives(rec):
+        return (rec["meta_robots"] + "," + rec["x_robots"]).lower().replace(" ", "")
     variants = {}
     host = site.hostname or ""
     if not re.match(r"^(localhost|[\d.]+|\[.*\])$", host):
@@ -564,6 +586,12 @@ def main():
         "duplicate_h1": dupes("h1"),
         "missing_html_lang": [p["url"] for p in html_pages if not p["lang"]],
         "jsonld_parse_errors": [{"url": p["url"], "errors": p["jsonld_errors"]} for p in html_pages if p["jsonld_errors"]],
+        "snippet_restricted_pages": [{"url": p["url"], "directives": (p["meta_robots"] + " " + p["x_robots"]).strip()}
+                                     for p in indexable if "nosnippet" in directives(p) or "max-snippet:0" in directives(p)],
+        "bot_user_agents_treated_differently": [{"bot": k, **v} for k, v in bot_ua.items() if v["differs_from_browser"]],
+        "anchors_without_crawlable_href": [{"url": p["url"], "count": p["dead_anchors"]} for p in html_pages if p["dead_anchors"]],
+        "paginated_pages_canonicalised_elsewhere": [{"url": p["url"], "canonical": p["canonical"]} for p in html_pages
+                                                    if PAGINATED.search(p["url"]) and p["canonical"] and p["canonical"] != p["url"]],
         "broken_or_empty_images": bad_imgs,
         "trailing_slash_twins_answering_200": slash,
         "missing_viewport_meta": [p["url"] for p in html_pages if not p["viewport"]],
@@ -593,6 +621,7 @@ def main():
         "unknown_url_probe": {"url": f"{origin}/{rand}-probe-404", "status": soft["status"],
                               "soft_404": soft["status"] == 200, "internal_links_on_error_page": err_links},
         "host_variants": variants,
+        "bot_user_agent_responses": bot_ua,
         "response_time_secs": {"note": "one sample per page from this machine; not a Core Web Vitals measurement",
                                "median": round(statistics.median(times), 3) if times else None,
                                "slowest": sorted(((p["secs"], p["url"]) for p in html_pages if p["secs"]), reverse=True)[:5]},

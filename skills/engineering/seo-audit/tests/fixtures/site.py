@@ -254,6 +254,9 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(data)
 
     def do_GET(self):
+        # A firewall rule that refuses one search engine by user agent; robots.txt allows it.
+        if "bingbot" in self.headers.get("User-Agent", "").lower():
+            return self._send(403, "Forbidden", "text/plain")
         base = "http://" + self.headers.get("Host", "127.0.0.1")
         path = urlsplit(self.path).path  # query strings (utm etc.) serve the same page
         if path == "/robots.txt":
