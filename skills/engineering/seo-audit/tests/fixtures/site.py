@@ -209,6 +209,9 @@ PAGES = {
 }
 
 REDIRECTS = {
+    # Hostile redirects: the probe must refuse to follow either.
+    "/go-file": (302, "file:///etc/hostname"),
+    "/go-metadata": (302, "http://169.254.169.254/latest/meta-data/"),
     "/products/old-teapot": (302, "/products/red-teapot-2"),
     "/products/red-teapot-2": (301, "/products/red-teapot"),
 }

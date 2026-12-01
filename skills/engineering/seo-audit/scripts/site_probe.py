@@ -62,8 +62,33 @@ BOT_UAS = {
 PAGINATED = re.compile(r"(/page/\d+/?$)|([?&](page|p|paged)=\d+)", re.I)
 
 
+# The crawl only ever talks to the audited site. Everything the site tells us to fetch (a
+# redirect, a sitemap entry, an image) is untrusted, so a URL is fetched only when it is
+# http(s) and its host is on this list: the start host and its www twin, plus any --allow-host.
+# Without this a hostile site could point the probe at file://, loopback or a metadata address.
+ALLOWED_HOSTS = set()
+
+
+def twins(netloc):
+    netloc = netloc.lower()
+    bare = netloc[4:] if netloc.startswith("www.") else netloc
+    return {bare, "www." + bare}
+
+
+def refused(url):
+    s = urlsplit(url)
+    if s.scheme.lower() not in ("http", "https"):
+        return f"refused: scheme '{s.scheme}' is not http(s)"
+    if not s.netloc or s.netloc.lower() not in ALLOWED_HOSTS:
+        return f"refused: host '{s.netloc}' is not the audited site"
+    return ""
+
+
 def fetch(url, timeout=20, ua=UA):
     """One request, redirects not followed. Returns dict(status, headers, body, secs, error)."""
+    why = refused(url)
+    if why:
+        return {"status": 0, "headers": {}, "body": b"", "secs": 0.0, "error": why}
     req = urllib.request.Request(url, headers={"User-Agent": ua, "Accept": "text/html,*/*;q=0.8",
                                                "Accept-Encoding": "gzip"})
     t0 = time.monotonic()
@@ -307,13 +332,22 @@ def main():
     ap.add_argument("--delay", type=float, default=0.2)
     ap.add_argument("--out", default="./seo-probe")
     ap.add_argument("--strategic", nargs="*", default=[], help="URLs or paths of the pages that must rank")
+    ap.add_argument("--allow-host", nargs="*", default=[], metavar="HOST",
+                    help="extra hosts the probe may fetch (for example one that serves the sitemap)")
     args = ap.parse_args()
 
     base = norm(args.base if "://" in args.base else "https://" + args.base)
+    ALLOWED_HOSTS.update(twins(urlsplit(base).netloc))
+    for extra in args.allow_host:
+        ALLOWED_HOSTS.update(twins(extra))
     home = fetch(base)
     hops = 0
     while home["status"] in (301, 302, 303, 307, 308) and hops < 5:  # start from where the site lives
-        base = norm(urljoin(base, home["headers"].get("Location", "")))
+        target = norm(urljoin(base, home["headers"].get("Location", "")))
+        if refused(target):
+            sys.exit(f"{base} redirects to {target}, which is {refused(target)}.\nNothing was measured. "
+                     "If that is where the site lives, run the probe on that URL; to crawl an extra host, pass --allow-host.")
+        base = target
         home, hops = fetch(base), hops + 1
     if home["status"] == 0:
         sys.exit(f"Cannot reach {base}: {home['error']}\nNothing was measured. Report this as 'could not check'.")
@@ -560,6 +594,9 @@ def main():
                 if res["status"] not in (301, 302, 303, 307, 308):
                     break
                 cur = urljoin(cur, res["headers"].get("Location", ""))
+                if refused(cur):  # report where it points, do not follow it off the site
+                    hops_.append(f"{cur} [not followed: off-site]")
+                    break
             variants[v] = hops_
 
     strategic = [norm(urljoin(base, s)) for s in args.strategic]

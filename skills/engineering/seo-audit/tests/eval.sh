@@ -201,6 +201,27 @@ PYEOF
   grep -q "CRAWL CAPPED" "$out/cap.txt" && pass "capped crawl is announced" || fail "capped crawl not announced"
 fi
 
+echo "== Probe stays on the audited site =="
+if [ -n "$port" ]; then
+  for bad in go-file go-metadata; do
+    NO_PROXY=127.0.0.1 no_proxy=127.0.0.1 $PY scripts/site_probe.py "http://127.0.0.1:$port/$bad" --out "$out/$bad" > "$out/$bad.txt" 2>&1
+    [ $? -ne 0 ] && grep -q "refused" "$out/$bad.txt" && grep -q "Nothing was measured" "$out/$bad.txt" \
+      && pass "start-URL redirect to /$bad target is refused" || { cat "$out/$bad.txt"; fail "hostile redirect followed: $bad"; }
+  done
+fi
+$PY - <<'PYEOF'
+import importlib.util, sys
+spec = importlib.util.spec_from_file_location("probe", "scripts/site_probe.py"); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+m.ALLOWED_HOSTS.update(m.twins("shop.example"))
+cases = ["file:///etc/hostname", "ftp://shop.example/x", "http://169.254.169.254/", "http://127.0.0.1/", "https://evil.example/sitemap.xml", "data:text/plain,x", "http:///nohost"]
+ok = all(m.fetch(u)["status"] == 0 and m.fetch(u)["error"].startswith("refused") for u in cases)
+ok = ok and not m.refused("https://shop.example/a") and not m.refused("http://www.shop.example/")
+entries, files, notes = m.read_sitemaps(["https://evil.example/sitemap.xml", "file:///etc/passwd"])
+ok = ok and entries == {} and len(notes) == 2 and all("refused" in n for n in notes)
+sys.exit(0 if ok else 1)
+PYEOF
+[ $? = 0 ] && pass "fetch refuses file, ftp, data, loopback, link-local and off-site hosts; sitemaps too" || fail "fetch allowlist"
+
 echo "== Robots matcher =="
 $PY - <<'PYEOF'
 import importlib.util, sys

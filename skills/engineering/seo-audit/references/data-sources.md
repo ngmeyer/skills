@@ -23,6 +23,7 @@ python3 scripts/site_probe.py https://www.example.com \
 - `site.json` holds every candidate list in full under `checks`, plus `robots_txt`, `sitemap`, `host_variants` and `unknown_url_probe`.
 - `pages.csv` has one row per URL; `links.csv` one row per link.
 - The probe identifies itself with a generic user agent and waits 0.2 s between requests. Raise `--delay` on a small server.
+- The probe fetches only http(s) URLs on the audited host and its www twin. A redirect, sitemap entry or image that points anywhere else is recorded, not followed, so a hostile site cannot steer it at local files or internal addresses. Pass `--allow-host` for a second host you own (one that serves the sitemap, for example).
 - If the probe cannot reach the site, it says so and measures nothing. Report that; do not fall back to memory of the site.
 
 ## Search Console
