@@ -50,6 +50,14 @@ Read this as a tie on detection. With a capable model and shell access, the seed
 
 Every count the grader spot-checked matched the site. This run does not show the skill beating the seed prompt: the fixes were made after seeing run 1 on this same fixture, so this is the tuning set, and the grader saw one report, not two. It shows the gaps found in run 1 are closed. The checks added by the later research pass (D21 and the rest) have been tested at the probe level only.
 
+### Live runs (2026-11-30, two production sites, skill plus each site's codebase)
+
+Not scored: there is no answer key for a real site. A sample of each report's findings was re-checked by hand against the live responses and held. What the runs taught, all since fixed:
+
+- On a well-built web app the technical phases came back nearly clean. The findings that mattered came from reading pages and code, so the skill now says to move effort there.
+- On a newly launched review site the top finding was that nothing pointed crawlers at it. The skill had no discoverability check.
+- The probe missed a second host answering 200, flooded the duplicate checks with parameter URLs, misread a compressed error page, and skipped `srcset` images.
+
 Limits: one site, one run per arm, and the fixture and the skill share an author, so this measures agreement with one person's idea of a defect. It is a smoke test, not a benchmark. A held-out set of real sites with known problems is the test that would settle whether the skill beats the prompt.
 
 ## What this does not test
