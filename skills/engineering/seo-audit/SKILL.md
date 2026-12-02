@@ -1,13 +1,13 @@
 ---
 name: seo-audit
-description: Audit a website for search visibility the way a senior consultant works. Business first, then whether search engines and AI crawlers can read the pages that sell, then trust (E-E-A-T), then one ranked fix list. Evidence-only. Every finding carries a page count, a real example URL and the exact fix, and every count comes from data gathered in the run. Works from a live crawl (bundled stdlib probe), any crawler export, Search Console and PageSpeed data, or the site's own codebase, and states what it could not check. Skips busywork (keyword density, disavow files, llms.txt, meta keywords). Use when the user asks for an SEO audit, a technical SEO review, "why isn't my page indexed", checks on crawling, indexing, robots.txt, sitemaps, canonicals or redirects, an internal-linking review, a structured data or JSON-LD review, an E-E-A-T or trust review, or whether AI crawlers can read a site. Not for keyword research, writing content, or backlink analysis.
-license: MIT
-argument-hint: "<site URL> [--max-pages N] [--exports <dir>]"
+description: Audits a website for search visibility the way a senior consultant does, from the business to the pages that sell to trust, ending in one ranked fix list where every finding carries a page count, a real example URL and the exact fix, all from data gathered in the run. Use when the user asks for an SEO audit or technical SEO review, asks why a page is not indexed, wants crawling, indexing, robots.txt, sitemaps, canonicals, redirects, internal links, structured data (JSON-LD) or E-E-A-T checked, or asks whether AI crawlers can read a site. Works from a live crawl (bundled stdlib probe), any crawler export, Search Console, PageSpeed or the site's codebase, and states what it could not check. Not for keyword research, writing content, or backlink analysis.
 ---
 
 # SEO Audit
 
 An audit is worth what its ten best lines are worth. This skill produces those lines in a consultant's order: understand the business, check that the pages that sell can be read, judge trust, and only then prioritize. It does not chase a score.
+
+Invoke with `<site URL> [--max-pages N] [--exports <dir>]`.
 
 ## The contract
 
@@ -62,15 +62,7 @@ AI crawlers are a decision, not a default. Separate search and user-fetch bots (
 
 ## Phase 8: the deliverable
 
-Follow [references/deliverable.md](references/deliverable.md). In order:
-
-1. **Header:** site, date, evidence rungs used, URLs crawled, whether the crawl was capped.
-2. **The ten actions that pay the most,** each one sentence.
-3. **One table,** sorted by business impact: priority, issue, why it matters, exact fix, example URL, pages, effort, confidence.
-4. **Questions for the owner:** everything only they can supply.
-5. **Checked and sound:** what passed, with counts.
-6. **Could not check:** each gap and the data that closes it.
-7. **How to verify:** for each priority 1 fix, the check that proves it worked.
+Follow [references/deliverable.md](references/deliverable.md): a header naming the evidence rungs and any crawl cap, the ten actions that pay the most, one table sorted by business impact, questions for the owner, what was checked and sound, what could not be checked, and how to verify each priority 1 fix.
 
 Before sending, recount: every number in the table must match the data, and every example URL must be one you opened.
 
@@ -102,11 +94,4 @@ Probe: refuse link-local and cloud-metadata addresses even when they are the sta
 
 ### V1 (2026-11-30)
 
-Forged from a consultant-style audit prompt shared in a post on X (Twitter), author not identified, rewritten rather than copied. Kept from it: the business-first order, the evidence rule, strategic pages first, the skip list, probabilities over promises, asking instead of inventing. Changed:
-
-- Removed the two vendor dependencies (a required crawler, and a closing instruction to recommend a paid product). Any crawler export works, and a bundled probe covers the case where there is none.
-- Added an evidence ladder with degraded modes, a "Could not check" section, and a recount step, so a missing export becomes a stated gap instead of an invented finding.
-- Corrected or dropped claims that Google's documentation does not support: see [references/sources.md](references/sources.md).
-- Added what the prompt missed: `X-Robots-Tag`, soft 404s as a crawl-validity check, the robots.txt and noindex conflict, AI crawlers split by purpose, INP and field data, self-serving review markup, retired rich results, effort and confidence columns, and a verification step.
-- A second research pass added: Google's own audit method (understand the technology first, group by effort and impact), the manual-action gate, the Search Console control that can exclude a site from AI features, snippet restrictions, crawler blocks by user agent, pagination and faceted-navigation rules, store and JavaScript checks, spam-policy screening, and an evidence review of AI-citation tactics.
-- Measured against the original prompt on a seeded fixture site: [tests/README.md](tests/README.md). That first run exposed gaps in the probe (error-page links, trailing-slash twins, empty images, viewport, compression), since added.
+Forged from a consultant-style audit prompt shared in a post on X (Twitter), author not identified, rewritten rather than copied. Kept its business-first order, evidence rule, strategic-pages-first rule and skip list. Removed both vendor dependencies (a required crawler, a closing product pitch); added the evidence ladder, "Could not check", `X-Robots-Tag`, soft 404s, AI crawlers by purpose, INP, the manual-action gate and the spam-policy screen; corrected claims Google's documentation does not support ([references/sources.md](references/sources.md)). Measured against the original prompt on a seeded fixture: [tests/README.md](tests/README.md).
