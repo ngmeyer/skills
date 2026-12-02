@@ -248,6 +248,33 @@ sys.exit(0 if ok else 1)
 PYEOF
 [ $? = 0 ] && pass "fetch refuses file, ftp, data, loopback, link-local, metadata IPs even if allowlisted, and off-site hosts; sitemaps too" || fail "fetch allowlist"
 
+echo "== Probe connects to the address it checked (no DNS rebinding gap) =="
+if [ -n "$port" ]; then
+NO_PROXY="127.0.0.1,rebind.invalid" no_proxy="127.0.0.1,rebind.invalid" $PY - "$port" <<'PYEOF'
+import importlib.util, sys
+spec = importlib.util.spec_from_file_location("probe", "scripts/site_probe.py"); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+port = sys.argv[1]
+name = f"rebind.invalid:{port}"          # a name the system resolver cannot resolve
+m.ALLOWED_HOSTS.add(name)
+answers = [["127.0.0.1"]]                # what the probe's one resolution returns
+calls = []
+def fake(host):
+    calls.append(host); return answers[0]
+m.host_addrs = fake
+m.START_KIND = "loopback"
+r = m.fetch(f"http://{name}/about")
+# Success proves the socket went to the checked address: a second lookup of the name would fail.
+ok = r["status"] == 200 and b"About" in r["body"] and len(calls) == 1
+m.START_KIND = "public"
+for hostile in (["169.254.169.254"], ["10.0.0.5"], ["127.0.0.1"], ["93.184.216.34", "169.254.169.254"]):
+    answers[0] = hostile
+    r = m.fetch(f"http://{name}/about")
+    ok = ok and r["status"] == 0 and r["error"].startswith("refused")
+sys.exit(0 if ok else 1)
+PYEOF
+[ $? = 0 ] && pass "one resolution per fetch, connection pinned to it; internal answers refused" || fail "address pinning"
+fi
+
 echo "== Robots matcher =="
 $PY - <<'PYEOF'
 import importlib.util, sys

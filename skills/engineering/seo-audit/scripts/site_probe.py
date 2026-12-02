@@ -15,6 +15,7 @@ Every count in the summary is computed from this run; rerun rather than reuse.
 import argparse
 import csv
 import gzip
+import http.client
 import io
 import ipaddress
 import json
@@ -22,6 +23,7 @@ import os
 import random
 import re
 import socket
+import ssl
 import statistics
 import string
 import sys
@@ -53,7 +55,51 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-OPENER = urllib.request.build_opener(NoRedirect)
+OPENER = urllib.request.build_opener(NoRedirect)  # used only when a proxy carries the request
+
+
+# Checking an address and then letting urllib resolve the name again leaves a gap: a hostile
+# DNS server can answer the check with a public address and the connection with an internal
+# one. So on a direct connection the probe connects to the exact address it checked. The
+# hostname is still sent for the Host header, SNI and certificate verification.
+class _PinnedHTTP(http.client.HTTPConnection):
+    pin = None
+
+    def connect(self):
+        self.sock = socket.create_connection((self.pin, self.port), self.timeout)
+
+
+class _PinnedHTTPS(http.client.HTTPSConnection):
+    pin = None
+
+    def connect(self):
+        sock = socket.create_connection((self.pin, self.port), self.timeout)
+        self.sock = _TLS.wrap_socket(sock, server_hostname=self.host)
+
+
+_TLS = ssl.create_default_context()
+
+
+def pinned_opener(addr):
+    http_cls = type("PinnedHTTP", (_PinnedHTTP,), {"pin": addr})
+    https_cls = type("PinnedHTTPS", (_PinnedHTTPS,), {"pin": addr})
+
+    class H(urllib.request.HTTPHandler):
+        def http_open(self, req):
+            return self.do_open(http_cls, req)
+
+    class HS(urllib.request.HTTPSHandler):
+        def https_open(self, req):
+            return self.do_open(https_cls, req)
+
+    return urllib.request.build_opener(NoRedirect, urllib.request.ProxyHandler({}), H(), HS())
+
+
+def via_proxy(url):
+    """True when the environment routes this URL through a proxy. The proxy then resolves the
+    name, so the local address check is advisory and the proxy's own egress rules are the guard."""
+    s = urlsplit(url)
+    return s.scheme in urllib.request.getproxies() and not urllib.request.proxy_bypass(s.hostname or "")
 # Requests that claim to be a bot, to catch a CDN or firewall that blocks by user agent.
 # A site that verifies bots by IP will refuse these too, so a refusal is a lead, not proof.
 BOT_UAS = {
@@ -170,28 +216,33 @@ def addr_refusal(addr):
     return ""
 
 
-def refused(url):
+def check(url):
+    """Returns (why_refused, checked_addresses). One resolution; fetch() connects to its result."""
     s = urlsplit(url)
     if s.scheme.lower() not in ("http", "https"):
-        return f"refused: scheme '{s.scheme}' is not http(s)"
+        return f"refused: scheme '{s.scheme}' is not http(s)", []
     if not s.netloc or s.netloc.lower() not in ALLOWED_HOSTS:
-        return f"refused: host '{s.netloc}' is not the audited site"
+        return f"refused: host '{s.netloc}' is not the audited site", []
     if START_KIND == "metadata":
-        return "refused: the start URL resolved to a link-local or metadata address"
+        return "refused: the start URL resolved to a link-local or metadata address", []
     host = s.hostname
     if not host:
-        return f"refused: host '{s.netloc}' is not the audited site"
+        return f"refused: host '{s.netloc}' is not the audited site", []
     try:
         addrs = host_addrs(host)
     except socket.gaierror:
-        return ""  # fetch reports the DNS error
+        return "", []  # fetch reports the DNS error
     if not addrs:
-        return f"refused: host '{host}' did not resolve"
+        return f"refused: host '{host}' did not resolve", []
     for addr in addrs:
         why = addr_refusal(addr)
         if why:
-            return f"refused: host '{host}' resolved to a {why} address"
-    return ""
+            return f"refused: host '{host}' resolved to a {why} address", []
+    return "", addrs
+
+
+def refused(url):
+    return check(url)[0]
 
 
 def is_html(content_type):
@@ -214,16 +265,18 @@ def gunzip(data):
 
 def fetch(url, timeout=20, ua=UA):
     """One request, redirects not followed. Returns dict(status, headers, body, secs, error)."""
-    why = refused(url)
+    why, addrs = check(url)
     if why:
         return {"status": 0, "headers": {}, "body": b"", "secs": 0.0, "error": why}
+    # Direct connection: use the address just checked. Behind a proxy the proxy resolves.
+    opener = OPENER if via_proxy(url) or not addrs else pinned_opener(addrs[0])
     req = urllib.request.Request(url, headers={"User-Agent": ua, "Accept": "text/html,*/*;q=0.8",
                                                "Accept-Encoding": "gzip"})
     t0 = time.monotonic()
     try:
         if DELAY:
             time.sleep(DELAY)
-        with OPENER.open(req, timeout=timeout) as r:
+        with opener.open(req, timeout=timeout) as r:
             body = r.read(MAX_BYTES)
             wire = len(body)
             if (r.headers.get("Content-Encoding") or "").lower() == "gzip":
