@@ -1,0 +1,25 @@
+url_path,status,reason
+/,Indexed,
+/collections/teapots,Indexed,
+/products/red-teapot,Indexed,
+/products/white-teapot,Indexed,
+/blog,Indexed,
+/blog/how-to-brew-oolong,Indexed,
+/blog/best-oolong-teapots,Indexed,
+/blog/teapot-care,Indexed,
+/about,Indexed,
+/contact,Indexed,
+/legal/privacy,Indexed,
+/products/blue-teapot,Not indexed,Excluded by 'noindex' tag
+/collections/gift-sets,Not indexed,Excluded by 'noindex' tag
+/legal/terms,Not indexed,Excluded by 'noindex' tag
+/collections/sale/,Not indexed,Blocked by robots.txt
+/products/green-teapot,Not indexed,Alternate page with proper canonical tag
+/?utm_source=newsletter,Not indexed,Alternate page with proper canonical tag
+/products/red-teapot?utm_campaign=spring,Not indexed,Alternate page with proper canonical tag
+/products/old-teapot,Not indexed,Page with redirect
+/products/red-teapot-2,Not indexed,Page with redirect
+/products/discontinued,Not indexed,Not found (404)
+/products/black-teapot,Not indexed,Discovered - currently not indexed
+/blog/clay-types,Not indexed,Crawled - currently not indexed
+/blog/page/2,Not indexed,Crawled - currently not indexed
