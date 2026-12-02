@@ -15,10 +15,13 @@ Every count in the summary is computed from this run; rerun rather than reuse.
 import argparse
 import csv
 import gzip
+import io
+import ipaddress
 import json
 import os
 import random
 import re
+import socket
 import statistics
 import string
 import sys
@@ -32,6 +35,7 @@ from urllib.parse import urljoin, urlsplit, urlunsplit
 
 UA = "Mozilla/5.0 (compatible; seo-audit-probe/1.0)"
 MAX_BYTES = 3_000_000
+MAX_DECODED = 5_000_000
 GENERIC_ANCHORS = {"click here", "here", "learn more", "read more", "more", "this", "link",
                    "see more", "find out more", "details", "view", "continue"}
 TRACKING = re.compile(r"(^|[?&])(utm_[a-z]+|gclid|fbclid|msclkid)=", re.I)
@@ -66,7 +70,26 @@ PAGINATED = re.compile(r"(/page/\d+/?$)|([?&](page|p|paged)=\d+)", re.I)
 # redirect, a sitemap entry, an image) is untrusted, so a URL is fetched only when it is
 # http(s) and its host is on this list: the start host and its www twin, plus any --allow-host.
 # Without this a hostile site could point the probe at file://, loopback or a metadata address.
+# The host list is not enough: a start URL or --allow-host can itself be an IP, or resolve to
+# one. Link-local and cloud-metadata addresses are never fetched. Loopback is allowed only
+# when the start URL is loopback (the fixture). RFC1918 is allowed only when the start URL
+# is already private, so a public hostname cannot be steered at an internal address.
 ALLOWED_HOSTS = set()
+START_KIND = "public"  # public | private | loopback | metadata
+DELAY = 0.0
+_METADATA = {
+    ipaddress.ip_address("169.254.169.254"),
+    ipaddress.ip_address("169.254.170.2"),
+    ipaddress.ip_address("fd00:ec2::254"),
+}
+# RFC1918, CGNAT (some clouds), and IPv6 ULA. Broader than this (TEST-NET, benchmarking
+# ranges) is not a useful SSRF target and can be what a resolver returns for reserved names.
+_INTERNAL_V4 = (
+    ipaddress.ip_network("10.0.0.0/8"),
+    ipaddress.ip_network("172.16.0.0/12"),
+    ipaddress.ip_network("192.168.0.0/16"),
+    ipaddress.ip_network("100.64.0.0/10"),
+)
 
 
 def twins(netloc):
@@ -75,13 +98,118 @@ def twins(netloc):
     return {bare, "www." + bare}
 
 
+def _ip(addr):
+    a = ipaddress.ip_address(addr)
+    if isinstance(a, ipaddress.IPv6Address) and a.ipv4_mapped:
+        a = a.ipv4_mapped
+    return a
+
+
+def _is_metadata(addr):
+    a = _ip(addr)
+    return a in _METADATA or (a.version == 4 and a in ipaddress.ip_network("169.254.0.0/16"))
+
+
+def _is_internal(addr):
+    a = _ip(addr)
+    if a.version == 6:
+        if a.ipv4_mapped:
+            return _is_internal(a.ipv4_mapped)
+        return a.is_private and not a.is_loopback and not a.is_link_local
+    return any(a in net for net in _INTERNAL_V4)
+
+
+def host_addrs(host):
+    infos = socket.getaddrinfo(host, None, proto=socket.IPPROTO_TCP)
+    addrs, seen = [], set()
+    for info in infos:
+        ip = info[4][0]
+        if ip not in seen:
+            seen.add(ip)
+            addrs.append(ip)
+    return addrs
+
+
+def classify_start(host):
+    if not host:
+        return "public"
+    try:
+        addrs = host_addrs(host)
+    except socket.gaierror:
+        return "public"
+    kinds = set()
+    for addr in addrs:
+        a = _ip(addr)
+        if _is_metadata(a) or a.is_link_local:
+            kinds.add("metadata")
+        elif a.is_loopback:
+            kinds.add("loopback")
+        elif _is_internal(a):
+            kinds.add("private")
+        else:
+            kinds.add("public")
+    if "metadata" in kinds:
+        return "metadata"
+    if "public" in kinds:
+        return "public"
+    if "private" in kinds:
+        return "private"
+    if "loopback" in kinds:
+        return "loopback"
+    return "public"
+
+
+def addr_refusal(addr):
+    a = _ip(addr)
+    if _is_metadata(a) or a.is_link_local or a.is_multicast or a.is_unspecified:
+        return "link-local or metadata"
+    if a.is_loopback and START_KIND != "loopback":
+        return "loopback"
+    if _is_internal(a) and START_KIND not in ("private", "loopback"):
+        return "private"
+    return ""
+
+
 def refused(url):
     s = urlsplit(url)
     if s.scheme.lower() not in ("http", "https"):
         return f"refused: scheme '{s.scheme}' is not http(s)"
     if not s.netloc or s.netloc.lower() not in ALLOWED_HOSTS:
         return f"refused: host '{s.netloc}' is not the audited site"
+    if START_KIND == "metadata":
+        return "refused: the start URL resolved to a link-local or metadata address"
+    host = s.hostname
+    if not host:
+        return f"refused: host '{s.netloc}' is not the audited site"
+    try:
+        addrs = host_addrs(host)
+    except socket.gaierror:
+        return ""  # fetch reports the DNS error
+    if not addrs:
+        return f"refused: host '{host}' did not resolve"
+    for addr in addrs:
+        why = addr_refusal(addr)
+        if why:
+            return f"refused: host '{host}' resolved to a {why} address"
     return ""
+
+
+def is_html(content_type):
+    ct = (content_type or "").lower()
+    return "html" in ct or "xhtml" in ct
+
+
+def gunzip(data):
+    # Decompress gzip with a hard output cap, so a hostile page cannot inflate past MAX_DECODED.
+    with gzip.GzipFile(fileobj=io.BytesIO(data)) as g:
+        out = bytearray()
+        while True:
+            chunk = g.read(65536)
+            if not chunk:
+                return bytes(out)
+            out.extend(chunk)
+            if len(out) > MAX_DECODED:
+                raise ValueError("decompressed body exceeded cap")
 
 
 def fetch(url, timeout=20, ua=UA):
@@ -93,12 +221,14 @@ def fetch(url, timeout=20, ua=UA):
                                                "Accept-Encoding": "gzip"})
     t0 = time.monotonic()
     try:
+        if DELAY:
+            time.sleep(DELAY)
         with OPENER.open(req, timeout=timeout) as r:
             body = r.read(MAX_BYTES)
             wire = len(body)
             if (r.headers.get("Content-Encoding") or "").lower() == "gzip":
                 try:
-                    body = gzip.decompress(body)
+                    body = gunzip(body)
                 except Exception:
                     pass
             return {"status": r.status, "headers": r.headers, "body": body, "wire_bytes": wire,
@@ -108,7 +238,7 @@ def fetch(url, timeout=20, ua=UA):
         try:
             body = e.read(MAX_BYTES)
             if (e.headers.get("Content-Encoding") or "").lower() == "gzip":
-                body = gzip.decompress(body)  # error pages are compressed too
+                body = gunzip(body)  # error pages are compressed too
         except Exception:
             pass
         return {"status": e.code, "headers": e.headers, "body": body,
@@ -337,9 +467,14 @@ def main():
     args = ap.parse_args()
 
     base = norm(args.base if "://" in args.base else "https://" + args.base)
+    global START_KIND, DELAY
+    DELAY = max(0.0, args.delay)
     ALLOWED_HOSTS.update(twins(urlsplit(base).netloc))
     for extra in args.allow_host:
         ALLOWED_HOSTS.update(twins(extra))
+    START_KIND = classify_start(urlsplit(base).hostname or "")
+    if START_KIND == "metadata":
+        sys.exit(f"{base} resolves to a link-local or metadata address.\nNothing was measured.")
     home = fetch(base)
     hops = 0
     while home["status"] in (301, 302, 303, 307, 308) and hops < 5:  # start from where the site lives
@@ -396,8 +531,6 @@ def main():
             rec["blocked_by_robots"] = True
             return
         res = home if url == base else fetch(url)
-        if url != base:
-            time.sleep(args.delay)
         rec.update(status=res["status"], secs=round(res["secs"], 3), error=res["error"])
         h = res["headers"]
         rec["content_type"] = (h.get("Content-Type") or "").split(";")[0]
@@ -409,7 +542,7 @@ def main():
                 depth[target] = d
                 queue.appendleft(target)  # resolve the hop now so the target keeps this depth
             return
-        if res["status"] != 200 or "html" not in rec["content_type"]:
+        if res["status"] != 200 or not is_html(rec["content_type"]):
             return
         p = PageParser()
         try:
@@ -485,7 +618,7 @@ def main():
             return f"redirect ({rec['status']})"
         if rec["status"] != 200:
             return f"HTTP {rec['status']}" if rec["status"] else f"unreachable: {rec['error']}"
-        if "html" not in rec["content_type"]:
+        if not is_html(rec["content_type"]):
             return "not HTML"
         if "noindex" in rec["meta_robots"].lower():
             return "noindex (meta robots)"
@@ -504,7 +637,7 @@ def main():
         rec["inlinks"] = len(inlinks[rec["url"]])
         rec["in_sitemap"] = rec["url"] in sitemap
 
-    html_pages = [p for p in pages.values() if p["status"] == 200 and "html" in p["content_type"]]
+    html_pages = [p for p in pages.values() if p["status"] == 200 and is_html(p["content_type"])]
     indexable = [p for p in html_pages if p["indexability"] == "indexable"]
 
     def dupes(field):

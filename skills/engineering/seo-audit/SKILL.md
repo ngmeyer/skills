@@ -96,6 +96,10 @@ Technical health says whether pages can be read. It does not say which pages can
 
 ## Changelog
 
+### V1.1 (2026-12-01)
+
+Probe: refuse link-local and cloud-metadata addresses even when they are the start URL or listed in `--allow-host`; cap gzip decompression; treat `application/xhtml+xml` as HTML; apply `--delay` to every fetch, not only the HTML crawl.
+
 ### V1 (2026-11-30)
 
 Forged from a consultant-style audit prompt shared in a post on X (Twitter), author not identified, rewritten rather than copied. Kept from it: the business-first order, the evidence rule, strategic pages first, the skip list, probabilities over promises, asking instead of inventing. Changed:

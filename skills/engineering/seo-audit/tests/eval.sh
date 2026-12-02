@@ -105,11 +105,11 @@ SHIP="SKILL.md references scripts"
 # Product names are assembled so this file does not match itself in a wider scan.
 vendors="chat""seo|crawl""observer|sem""rush|ah""refs|screaming ""frog|site""bulb|moz\.com|trust""pilot"
 # sources.md is exempt: it cites studies by their publisher. Nothing there is a recommendation.
-hits=$(grep -rniE --exclude=sources.md "$vendors" $SHIP)
+hits=$(grep -rniE --exclude-dir=__pycache__ --exclude=sources.md "$vendors" $SHIP)
 [ -z "$hits" ] && pass "no named commercial SEO product in shipped files" || { echo "$hits"; fail "named commercial product present"; }
-hits=$(grep -rniE 'teapot|kiln' $SHIP)
+hits=$(grep -rniE --exclude-dir=__pycache__ 'teapot|kiln' $SHIP)
 [ -z "$hits" ] && pass "fixture content does not appear in the skill (no answer leak)" || { echo "$hits"; fail "fixture content in skill"; }
-hits=$(grep -rniE 'will rank|guarantee[ds]? (a |top |first|rank)|#1 on google' SKILL.md scripts)
+hits=$(grep -rniE --exclude-dir=__pycache__ 'will rank|guarantee[ds]? (a |top |first|rank)|#1 on google' SKILL.md scripts)
 [ -z "$hits" ] && pass "skill text promises no ranking" || { echo "$hits"; fail "ranking promise in skill text"; }
 
 echo "== Probe: static =="
@@ -208,6 +208,9 @@ if [ -n "$port" ]; then
     [ $? -ne 0 ] && grep -q "refused" "$out/$bad.txt" && grep -q "Nothing was measured" "$out/$bad.txt" \
       && pass "start-URL redirect to /$bad target is refused" || { cat "$out/$bad.txt"; fail "hostile redirect followed: $bad"; }
   done
+  NO_PROXY=127.0.0.1 no_proxy=127.0.0.1 $PY scripts/site_probe.py "http://169.254.169.254/" --out "$out/meta-ip" > "$out/meta-ip.txt" 2>&1
+  [ $? -ne 0 ] && grep -q "Nothing was measured" "$out/meta-ip.txt" \
+    && pass "start-URL metadata IP is refused, nothing measured" || { cat "$out/meta-ip.txt"; fail "start-URL metadata IP was fetched"; }
 fi
 $PY - <<'PYEOF'
 import importlib.util, sys
@@ -218,9 +221,32 @@ ok = all(m.fetch(u)["status"] == 0 and m.fetch(u)["error"].startswith("refused")
 ok = ok and not m.refused("https://shop.example/a") and not m.refused("http://www.shop.example/")
 entries, files, notes = m.read_sitemaps(["https://evil.example/sitemap.xml", "file:///etc/passwd"])
 ok = ok and entries == {} and len(notes) == 2 and all("refused" in n for n in notes)
+# An IP on the allowlist is still refused if it is metadata or (when the start URL is public) loopback.
+m.ALLOWED_HOSTS.update(m.twins("169.254.169.254"))
+m.ALLOWED_HOSTS.update(m.twins("127.0.0.1"))
+ok = ok and m.refused("http://169.254.169.254/").startswith("refused")
+ok = ok and m.refused("http://127.0.0.1/").startswith("refused")
+m.START_KIND = "loopback"
+ok = ok and not m.refused("http://127.0.0.1/")
+ok = ok and m.refused("http://169.254.169.254/").startswith("refused")
+m.START_KIND = "public"
+ok = ok and m.is_html("application/xhtml+xml") and m.is_html("text/html") and not m.is_html("application/pdf")
+import gzip, io
+buf = io.BytesIO()
+with gzip.GzipFile(fileobj=buf, mode="wb") as g:
+    g.write(b"x" * (m.MAX_DECODED + 1))
+try:
+    m.gunzip(buf.getvalue())
+    ok = False
+except ValueError:
+    pass
+small = io.BytesIO()
+with gzip.GzipFile(fileobj=small, mode="wb") as g:
+    g.write(b"ok")
+ok = ok and m.gunzip(small.getvalue()) == b"ok"
 sys.exit(0 if ok else 1)
 PYEOF
-[ $? = 0 ] && pass "fetch refuses file, ftp, data, loopback, link-local and off-site hosts; sitemaps too" || fail "fetch allowlist"
+[ $? = 0 ] && pass "fetch refuses file, ftp, data, loopback, link-local, metadata IPs even if allowlisted, and off-site hosts; sitemaps too" || fail "fetch allowlist"
 
 echo "== Robots matcher =="
 $PY - <<'PYEOF'
@@ -239,7 +265,7 @@ PYEOF
 
 echo "== Public-repo hygiene =="
 SCAN="SKILL.md references scripts tests"
-hits=$(grep -rnE '/(U[s]ers|h[o]me|V[o]lumes)/[A-Za-z0-9_-]+|\.claude/pro[j]ects/-|/works[p]ace/' $SCAN)
+hits=$(grep -rnE --exclude-dir=__pycache__ '/(U[s]ers|h[o]me|V[o]lumes)/[A-Za-z0-9_-]+|\.claude/pro[j]ects/-|/works[p]ace/' $SCAN)
 [ -z "$hits" ] && pass "no private path shapes" || { echo "$hits"; fail "private path shape present"; }
 # The private-name list is never committed (a published denylist is itself the leak).
 # Terms: $SEO_PRIVATE_TERMS, else tests/private-terms.local (untracked). One per line.
@@ -249,7 +275,7 @@ if [ ! -s "$tf" ]; then
 else
   found=0
   while IFS= read -r t; do t=${t%%#*}; t=$(echo "$t" | xargs); [ -z "$t" ] && continue
-    h=$(grep -rliF --exclude="$(basename "$tf")" -- "$t" $SCAN); [ -n "$h" ] && { echo "  private name (masked) in: $h"; found=1; }
+    h=$(grep -rliF --exclude-dir=__pycache__ --exclude="$(basename "$tf")" -- "$t" $SCAN); [ -n "$h" ] && { echo "  private name (masked) in: $h"; found=1; }
   done < "$tf"
   [ $found = 0 ] && pass "no private names (term list: $(grep -cvE '^\s*(#|$)' "$tf") terms)" || fail "private name present"
 fi
