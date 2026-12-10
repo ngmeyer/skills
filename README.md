@@ -2,7 +2,7 @@
 
 [![skills.sh](https://skills.sh/b/ngmeyer/skills)](https://skills.sh/ngmeyer/skills)
 
-Eleven agent skills I use every day, for deciding, writing, remembering, and improving, not just generating code. Small, composable, model-agnostic. Agent-agnostic: they work in Claude Code, Codex, Cursor, Grok, and any agent that reads a `SKILL.md`.
+Twelve agent skills I use every day, for deciding, writing, remembering, and improving, not just generating code. Small, composable, model-agnostic. Agent-agnostic: they work in Claude Code, Codex, Cursor, Grok, and any agent that reads a `SKILL.md`.
 
 Most of an agent's failures aren't coding failures. The agent agrees when it should push back. The big decision gets made in a chat window. The setup quietly rots. The session ends and the context is gone. The prose comes out sounding like a machine. These skills are built for exactly those moments.
 
@@ -34,6 +34,7 @@ Paths are from the installer's [supported-agents table](https://github.com/verce
 /six-pager        /council-review     /adversarial-review
 /claude-md        /session-close      /skillforge
 /rigorous-review  /ux-review          /write-well
+/seo-audit
 ```
 
 <details>
@@ -162,6 +163,7 @@ Code-facing skills.
 - **[claude-md](./skills/engineering/claude-md/SKILL.md)** — Two modes for `CLAUDE.md` files: `audit` finds drift, leaked secrets, and bloat across your projects; `improve` rewrites one against Anthropic's best-practice rubric.
 - **[rigorous-review](./skills/engineering/rigorous-review/SKILL.md)** — Whole-codebase audit (security · performance · correctness · refactoring) that never changes outward-facing behavior: scores every finding on severity × confidence, suppresses predictable noise, validates survivors with an independent agent, and reports before it touches anything.
 - **[ux-review](./skills/engineering/ux-review/SKILL.md)** — Score a page, flow, or app against 30 Laws of UX, Nielsen's 10 heuristics, WCAG 2.2 AA, and platform targets, plus an always-run keyhole pass for gratuitous limits on what users see or type, an anti-slop pass for generic-AI tells and fabricated proof, and a motion pass for micro-interactions; emit ranked, stable-id JSON findings that a fix loop can diff run to run.
+- **[seo-audit](./skills/engineering/seo-audit/SKILL.md)** — Audit a site for search visibility in a consultant's order: the business, then whether search engines and AI crawlers can read the pages that sell, then trust, then one ranked fix list. Evidence-only (a page count, a real URL and the exact fix per finding), tool-neutral, with a bundled stdlib crawl probe and a stated list of what it could not check.
 - **[session-recover](./skills/engineering/session-recover/SKILL.md)** — Recover lost context by merging duplicate project-memory directories that a folder move split into two namespaces.
 
 ### Productivity
