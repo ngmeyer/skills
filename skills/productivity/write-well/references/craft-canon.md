@@ -14,6 +14,8 @@ The load-bearing prose rules from the major style authorities, deduped (shared r
 9. **Clear thinking is clear writing.** Murky prose means murky thought; ask "What am I trying to say? Have I said it?" *(Zinsser)*
 10. **Beat the curse of knowledge.** You're too close to the subject to see what the reader doesn't know, and awareness alone won't fix it, so use a test reader. *(Pinker)*
 
+10a. **Claim no more than the evidence holds.** The verb matches the evidence (*shows, suggests, is consistent with*), sizes are numbers with their comparison, and a hedge stays when the data earns it. Overclaiming and stacked hedging are the same failure from two sides. *(Accuracy, the first priority; edit catalog #24 and #37)*
+
 ### The Paramedic Method (Lanham): a mechanical concision pass for edit mode
 1. Circle the prepositions. 2. Circle the "be" verbs. 3. Ask "Where's the action? Who's doing it?" 4. Put the doer in the subject, the action in a simple active verb. 5. Start fast; cut the wind-up. 6. Read aloud. (Optional: compute the "lard factor," words removed ÷ original; 50% is typical in bloated prose.)
 
