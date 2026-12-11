@@ -184,6 +184,7 @@ if ! $PY -c "import ast,sys; ast.parse(open('scripts/scan.py').read())" 2>/dev/n
   for lead in "over the 2.0 budget" "contrast frames" "stock phrases" "stock body clichés" "stated lesson or coda"; do
     grep -qF "$lead" <<<"$cout" && fail "scan false alarm on clean fixture: $lead" || pass "scan quiet on clean fixture: $lead"
   done
+  printf 'A note nobody reads isn'"'"'t memory. It'"'"'s a diary entry.\n' | PYTHONDONTWRITEBYTECODE=1 $PY scripts/scan.py - | grep -qF "contrast frames" && pass "scan flags the cross-sentence contrast" || fail "scan misses the cross-sentence contrast"
   printf 'It wasn'"'"'t free. The rollout took a month.\n' | PYTHONDONTWRITEBYTECODE=1 $PY scripts/scan.py - | grep -qF "it wasn't free" && pass "scan flags the setup-line candor" || fail "scan misses the setup-line candor"
   PYTHONDONTWRITEBYTECODE=1 $PY scripts/scan.py tests/fixtures/clean.md --strict >/dev/null && pass "scan --strict passes the clean fixture" || fail "scan --strict failed the clean fixture"
   printf '```\nx — y — z — w\n```\nPlain words here.\n' | PYTHONDONTWRITEBYTECODE=1 $PY scripts/scan.py - | grep -qF "over the 2.0 budget" && fail "scan counts dashes inside code" || pass "scan skips code blocks"

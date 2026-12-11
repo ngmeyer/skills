@@ -28,6 +28,8 @@ CONTRAST = [
     r"\bisn'?t (?:just |only )?[^.;:!?]{1,50}?[,;]\s*it'?s\b",
     r"\b(?:this|that|it) (?:does not|doesn'?t) mean [^.!?]{1,60}[.!?]\s+it means\b",
     r"\bstops? being [^.;!?]{1,40} and starts? being\b",
+    # the cross-sentence form: "X isn't A. It's B." (each is a lead; most earned ones survive review)
+    r"\b(?:isn'?t|wasn'?t|aren'?t|weren'?t|didn'?t|doesn'?t)\b[^.!?\n]{0,60}[.!?]\s+(?:it|this|that|they)(?:'s|'re| is| was| were| are)\b[^.!?\n]{0,40}",
 ]
 
 # Hard bans and stock phrases from references/banned-words.md and edit-catalog #7, #20, #22.
@@ -38,7 +40,7 @@ PHRASES = [
     "game-changer", "game changer", "unlock your potential", "supercharge", "unleash",
     "great question", "i hope this helps", "let me know if you", "want me to",
     "here's the thing", "the hard part is", "the part that", "honestly?", "it wasn't free",
-    "there was a catch", "it cost us something",
+    "there was a catch", "it cost us something", "the question that matters", "the honest move",
     "lean into", "double down", "circle back", "moving forward", "deep dive",
     "pivotal moment", "seamless", "nestled", "in conclusion", "to summarize",
 ]

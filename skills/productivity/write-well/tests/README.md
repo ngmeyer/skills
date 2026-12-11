@@ -36,6 +36,15 @@ Fresh agents edited the same AI-flavored company-blog draft (168 words, ten hard
 
 A small edge for 1.3 on two runs each: a hint, not proof. The useful result was what every version got wrong. All four opened a paragraph with a staged setup line ("It wasn't free."); three hardened or derived numbers; one kept the unsourced praise in the post behind a flag. Edit mode's lose-nothing step now says add nothing too, catalog #34 names the setup line, and `scan.py` flags it. The scanner also skips text inside double quotes, because every run's change notes quoted the phrases they removed and set it off. Inputs, outputs and the grading are not checked in.
 
+## A real published post (2026-12-11)
+
+The author's own 1,780-word newsletter essay, already edited by hand and published, went through edit mode once. The test was whether 1.3 leaves a human voice alone.
+- **The scanner, as first shipped,** reported almost nothing: zero dashes, varied sentences, no stock phrases. That missed a habit the post repeats, the cross-sentence contrast ("X isn't A. It's B."). The scanner now counts that form, and it finds four in the original.
+- **The edit** made 12 span-level changes (1,780 to 1,716 words). Every quotation and every number survived word for word, which was checked by diff, not taken from the edit's own report.
+- **What it cut:** restated lessons (#30), staged lines (#34), one hollow contrast (#9) and one line about the document (#33).
+- **What it kept:** the earned contrasts and a joke, and it explained why.
+- **What it flagged:** an unattributed quotation in the published post, now marked `[NEED]`. It added nothing else.
+
 ## Layer 2: voice-fidelity eval (manual)
 
 Tests whether `--like` output resembles a real author more than the alternatives do. Full protocol: [../references/voice-fidelity.md](../references/voice-fidelity.md). In short:
