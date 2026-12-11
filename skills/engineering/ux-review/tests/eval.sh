@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Structural + arithmetic eval for ux-review (1.2), including the slop, imagery and motion passes.
+# Structural + arithmetic eval for ux-review (1.3), including the slop, imagery and motion passes.
 #
 # The skill's runtime output is model-written, so this eval pins two things a model cannot
 # be trusted to hold by itself: the design contract in SKILL.md and references/, and the
@@ -84,8 +84,8 @@ c=0; for l in $LAWS; do grep -qE "^\| $l \|" references/laws.md && c=$((c+1)) ||
 c=0; for i in 1 2 3 4 5 6 7 8 9 10; do grep -qE "^\| H$i \|" references/heuristics.md && c=$((c+1)); done
 [ "$c" -eq 10 ] && pass "H1-H10 in heuristics.md" || fail "heuristics.md has $c/10"
 for s in Apache-2.0 MIT 'Next Level Builder'; do chk "sources.md credits: $s" "$s" references/sources.md; done
-c=0; for i in $(seq -w 1 28); do grep -qE "^\| T$i \|" references/slop-tells.md && c=$((c+1)) || echo "  missing T$i"; done
-[ "$c" -eq 28 ] && pass "T01-T28 in slop-tells.md" || fail "slop-tells.md has $c/28"
+c=0; for i in $(seq -w 1 37); do grep -qE "^\| T$i \|" references/slop-tells.md && c=$((c+1)) || echo "  missing T$i"; done
+[ "$c" -eq 37 ] && pass "T01-T37 in slop-tells.md" || fail "slop-tells.md has $c/37"
 chk "slop: floor checks section" '## Floor checks' references/slop-tells.md
 chk "slop weights labelled uncalibrated" 'Weights are a starting point, calibrate.' references/slop-tells.md
 for s in 'Han Kim / IOV Labs' 'Gesso Build, Inc.' 'Hallmark contributors' 'Feranmi' 'Miqdad Badjuber' 'cited, not copied'; do chk "slop attribution: $s" "$s" references/slop-tells.md; done
@@ -174,7 +174,7 @@ W = {}; proof = set()
 for line in open("references/slop-tells.md"):
     m = re.match(r"\| (T\d\d) \|(?:[^|]*\|){3} ([^|]+) \|", line)
     if m: (proof.add(m.group(1)) if m.group(2).strip() == "P0" else W.__setitem__(m.group(1), int(m.group(2))))
-res(sum(W.values()) == 118 and proof == {"T14", "T15", "T16", "T21"}, f"slop style weights sum {sum(W.values())}, proof tells {sorted(proof)}")
+res(sum(W.values()) == 151 and proof == {"T14", "T15", "T16", "T21"}, f"slop style weights sum {sum(W.values())}, proof tells {sorted(proof)}")
 sc = ex["scores"]
 res(sorted(sc["laws"]) == sorted(laws), "example scores all 30 laws")
 res(sorted(sc["heuristics"]) == sorted(H), "example scores H1-H10")

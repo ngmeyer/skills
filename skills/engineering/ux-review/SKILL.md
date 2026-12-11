@@ -19,7 +19,7 @@ argument-hint: "<url|route list|screenshot dir> [--task '<primary task>'] [--pre
 license: MIT
 metadata:
   owner: ngmeyer
-  version: 1.2.0
+  version: 1.3.0
 ---
 
 # ux-review: grade a UI and rank what to fix first
@@ -55,7 +55,7 @@ It is an expert heuristic review with evidence, and it says so in its output. Re
 5. **Check WCAG 2.2 AA basics and platform items** in [platform-targets.md](references/platform-targets.md). A personal-data input (name, email, tel, address) with no valid `autocomplete` token fails SC 1.3.5: file it as rule `1.3.5`, not as a Postel's-law nit.
 6. **Keyhole pass (always run)** with [keyhole.md](references/keyhole.md) (K01-K04), on every captured screen. A keyhole is a gratuitous restriction on what the user can see or express: primary content pinned in a small box, panes that can't flex, truncation with no way out, and arbitrary input limits. Measure at the widest and narrowest captured viewports. File each under `H7`, `H3`, or `H6` with the K-id in `also` (never as `rule`), and start `evidence` with `keyhole:` plus the measured numbers. Severity 3 when it constrains the primary task's content, else 2; a limit that rejects a valid value on the primary task is P0. A family the capture can't show is reported as not checked, never guessed.
 7. **Imagery pass** with [imagery.md](references/imagery.md) (I01-I10), on every screen with a photograph, video, product screenshot or section background, and on any page whose subject is physical. File each miss under the WCAG SC, law or heuristic imagery.md names, with the I-id in `also` (never as `rule`), and start `evidence` with `imagery:` plus the measurement. Never file a picture for being big, full-bleed or behind text: text over imagery fails only when its contrast, measured against the worst pixels under the text at each viewport, does (`1.4.3`). Fixes keep the picture and repair the check (scrim, crop, delivery). Imagery that passes earns craft credit against T08, T10 and T11.
-8. **Slop pass** with [slop-tells.md](references/slop-tells.md) (T01-T28, plus its floor checks), on the same capture:
+8. **Slop pass** with [slop-tells.md](references/slop-tells.md) (T01-T37, plus its floor checks), on the same capture:
    - **Detect.** Tokens, computed styles, and the DOM for the deterministic tells (hues, gradient text, font stacks, radius and shadow set, `backdrop-filter`, emoji icons, em-dash count, fade-in-on-scroll); screenshots for the visual ones (three-card rows, centered everything, stock section order, testimonial walls, fake terminal heroes, template chrome); visible copy for T12 and T13. If impeccable (`detect --json`) or Gesso (`check --json`) is already installed, you may run it and map its hits to T-ids; never install one mid-review. A hit with no T-id goes in `evidence`, unscored.
    - **Proof.** Look up every testimonial, customer logo, stat, rating, or "trusted by" claim in `proof.json`, ask the caller for a missing source, and check the code or data behind it when you can; tier T14-T16 with the unsourced-claim guard (Ranking). Submit each email or contact form once, only on a preview or staging deploy with a test address the caller supplied (never production or a real person's address; no preview means skip and say so). Success shown with nothing stored or sent is T21, P0.
    - **Craft credit.** Before tiering, check each tell's false-positive guard. A documented brand color used with restraint, a deliberate type scale, custom illustration, real product screenshots, and real hover and focus states earn it: keep the finding with `severity: 0`, `tell_weight: 0`, and the reason in `craft_credit`, so the run shows the guard fired.
@@ -159,6 +159,7 @@ For auto-improve loops. Where the loop runs is the caller's choice: **default is
 - **Screenshot-only runs cannot see focus order, labels, or token contrast.** Mark them n/a; a guessed WCAG pass is worse than an honest gap.
 - **`also` escalates.** Listing a WCAG SC in `also` makes the finding a WCAG failure: P1 at least, and the grade caps at C. List an SC only when it actually fails.
 - **One id per rule, element, screen.** Two problems with the same rule on the same element are one finding; merge the evidence. A shared component that fails on every screen is filed on its highest-reach screen, with the others named in `evidence`.
+- **A pill is not a label.** T29 fires on small rounded badges with small text. The fix is plain text at body size, not a bigger pill. A working filter chip is not a tell.
 - **Purple is not slop; unconsidered purple is.** T01 and T03 fire on well-crafted brands. Run craft credit before tiering, never after, and T11 alone is nothing.
 - **Big pictures are not clutter.** A full-bleed hero photograph, a rich photographic section background, or a large real screenshot is never a finding by itself. File it only when an imagery check fails, and the fix keeps the picture. Recommending "remove the image" for a picture that passes the deletion test is a miss in the review.
 - **Measure contrast over the picture, not the token.** Text over a photo or video is checked against the worst pixels under the text box, per viewport, because the crop moves. A pass on the text color against the page background says nothing.
@@ -174,7 +175,7 @@ For auto-improve loops. Where the loop runs is the caller's choice: **default is
 - [laws.md](references/laws.md): the 30 laws, what to check, common overlaps, fix lookup
 - [heuristics.md](references/heuristics.md): H1-H10, the overlap rule, the severity scale
 - [platform-targets.md](references/platform-targets.md): WCAG items, platform items, capture defaults
-- [slop-tells.md](references/slop-tells.md): T01-T28 with weights, detection, craft-credit guards, floor checks, and their sources
+- [slop-tells.md](references/slop-tells.md): T01-T37 with weights, detection, craft-credit guards, floor checks, and their sources
 - [imagery.md](references/imagery.md): I01-I10, the imagery pass: text over pictures, hero delivery, crop, size and balance, treatment, empty backgrounds; findings file under existing items
 - [keyhole.md](references/keyhole.md): K01-K04, the always-run keyhole pass: filing, detection, severity, fixes, and the source
 - [motion.md](references/motion.md): M01-M26 evidence-labelled motion checks and a non-scored principles lens; findings file under existing laws, heuristics, and SCs
