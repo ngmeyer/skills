@@ -121,7 +121,7 @@ The text exists but it's flat or AI-flavored. Bring it alive. The text is materi
 3. **Check the skeleton before the sentences.** Outline the piece in one line per section, then ask one question per pass: is the point stated once, where it lands hardest, or restated after every example? Does a wrap-up run past the natural ending? Is the shape the same as the author's last few pieces? One question per pass catches more than one pass with every question.
 4. **Run the Paramedic Method** on bloated sentences (see the craft canon) for a mechanical concision pass.
 5. **Match the target voice.** If `--voice`/`--like` is set, rewrite toward that fingerprint, not toward generic "natural."
-6. **Check that nothing was lost.** Compare against the source: every fact, name, number, date, quote, citation, and qualifier survives unchanged, unless the author asked for the change. Then give a short list of what you changed and why.
+6. **Check that nothing was lost, and nothing was added.** Compare against the source: every fact, name, number, date, quote, citation, and qualifier ("roughly", "average") survives unchanged, unless the author asked for the change. A figure you computed (a difference, a fleet total) is new content, so mark it for the author; never harden an average into "every day". An unsourced claim comes out of the text or becomes a `[NEED: source]`; it does not stay in with a footnote. Then give a short list of what you changed and why.
 7. **Cool off and check facts** (anything that matters). Sleep on it, reread aloud, get a second reader; verify quotations, names, and numbers. See the craft canon's [cooling-off pass](references/craft-canon.md) (Ogilvy).
 
 ## The final pass (both modes)

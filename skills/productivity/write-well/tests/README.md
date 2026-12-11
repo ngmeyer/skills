@@ -25,6 +25,17 @@ bash tests/eval.sh
 
 Exit 0 means the contract is intact. Exit 1 means a regression.
 
+## Before and after 1.3 (2026-12-11, one input, two runs per version)
+
+Fresh agents edited the same AI-flavored company-blog draft (168 words, ten hard facts, one unsourced claim) with 1.2 or 1.3; a separate agent graded the four outputs blind.
+
+| Version | Scores (of 10) | Facts dropped | Unmarked new claims in the post |
+|---|---|---|---|
+| 1.2 | 5, 7 | 1 (the company name) | 2 (a computed fleet total; "every day" from an average) |
+| 1.3 | 7, 6 | 0 | 1 ("every working day" from an average) |
+
+A small edge for 1.3 on two runs each: a hint, not proof. The useful result was what every version got wrong. All four opened a paragraph with a staged setup line ("It wasn't free."); three hardened or derived numbers; one kept the unsourced praise in the post behind a flag. Edit mode's lose-nothing step now says add nothing too, catalog #34 names the setup line, and `scan.py` flags it. The scanner also skips text inside double quotes, because every run's change notes quoted the phrases they removed and set it off. Inputs, outputs and the grading are not checked in.
+
 ## Layer 2: voice-fidelity eval (manual)
 
 Tests whether `--like` output resembles a real author more than the alternatives do. Full protocol: [../references/voice-fidelity.md](../references/voice-fidelity.md). In short:

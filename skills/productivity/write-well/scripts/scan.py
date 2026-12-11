@@ -37,7 +37,8 @@ PHRASES = [
     "couldn't help but", "little did", "sent shivers down", "with bated breath", "a myriad of",
     "game-changer", "game changer", "unlock your potential", "supercharge", "unleash",
     "great question", "i hope this helps", "let me know if you", "want me to",
-    "here's the thing", "the hard part is", "the part that", "honestly?",
+    "here's the thing", "the hard part is", "the part that", "honestly?", "it wasn't free",
+    "there was a catch", "it cost us something",
     "lean into", "double down", "circle back", "moving forward", "deep dive",
     "pivotal moment", "seamless", "nestled", "in conclusion", "to summarize",
 ]
@@ -76,12 +77,17 @@ def sentences(text):
     return [s for s in re.split(r"(?<=[.!?])\s+(?=[A-Z\"'(])", flat) if len(s.split()) > 0]
 
 
+QUOTED = re.compile(r'"[^"\n]{1,200}"|“[^”\n]{1,200}”')
+
+
 def scan(raw, register="punchy"):
     text = strip_code_and_quotes(raw)
+    # Phrase checks skip text in double quotes: a change list that quotes the phrase it removed,
+    # or dialogue, is not the narration using it. Dashes are still counted everywhere outside code.
     words = re.findall(r"[A-Za-z0-9'’-]+", text)
     n = max(len(words), 1)
     per_k = lambda c: round(c * 1000.0 / n, 1)
-    low = text.lower().replace("’", "'")
+    low = QUOTED.sub(" ", text).lower().replace("’", "'")
     paras = paragraphs(text)
     sents = [s for p in paras for s in sentences(p)]
     slen = [len(s.split()) for s in sents]

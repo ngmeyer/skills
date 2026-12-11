@@ -155,6 +155,9 @@ chk "edit mode: span-by-span editing" "span by span"
 chk "edit mode: skeleton before sentences" "Check the skeleton before the sentences"
 chk "edit mode: nothing lost" "Check that nothing was lost"
 chk "checklist: nothing lost" "**Nothing lost**"
+chk "edit mode: derived figures are new content" "A figure you computed"
+chk "edit mode: unsourced claims cut or marked, not footnoted" "it does not stay in with a footnote"
+grep -qF '"It wasn'"'"'t free."' references/edit-catalog.md && pass "edit-catalog #34 names the setup-line candor" || fail "edit-catalog #34 setup-line candor missing"
 chk "gotcha: readers, not detectors" "Write for readers, not detectors"
 chk "gotcha: edit the spans" "Edit the spans, not the whole"
 chk "final pass runs the scanner" "scripts/scan.py"
@@ -181,6 +184,7 @@ if ! $PY -c "import ast,sys; ast.parse(open('scripts/scan.py').read())" 2>/dev/n
   for lead in "over the 2.0 budget" "contrast frames" "stock phrases" "stock body clichés" "stated lesson or coda"; do
     grep -qF "$lead" <<<"$cout" && fail "scan false alarm on clean fixture: $lead" || pass "scan quiet on clean fixture: $lead"
   done
+  printf 'It wasn'"'"'t free. The rollout took a month.\n' | PYTHONDONTWRITEBYTECODE=1 $PY scripts/scan.py - | grep -qF "it wasn't free" && pass "scan flags the setup-line candor" || fail "scan misses the setup-line candor"
   PYTHONDONTWRITEBYTECODE=1 $PY scripts/scan.py tests/fixtures/clean.md --strict >/dev/null && pass "scan --strict passes the clean fixture" || fail "scan --strict failed the clean fixture"
   printf '```\nx — y — z — w\n```\nPlain words here.\n' | PYTHONDONTWRITEBYTECODE=1 $PY scripts/scan.py - | grep -qF "over the 2.0 budget" && fail "scan counts dashes inside code" || pass "scan skips code blocks"
   bad=$(grep -E '^(import|from) ' scripts/scan.py | awk '{print $2}' | cut -d. -f1 | sort -u | tr '\n' ' ')

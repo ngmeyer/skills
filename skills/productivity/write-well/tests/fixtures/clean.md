@@ -5,3 +5,5 @@ That is the trade I keep making. Boilerplate goes fast: test scaffolds, YAML, th
 So I changed one habit. Before I accept a suggestion that touches the network layer, I read the line it replaced. Last month that caught two bad defaults out of 31 suggestions.
 
 I was annoyed, and then I was relieved.
+
+My notes from that week list what I cut: "a testament to", "pivotal moment" and "it's not just about speed, it's about trust".
