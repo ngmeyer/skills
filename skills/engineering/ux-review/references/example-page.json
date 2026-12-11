@@ -34,7 +34,7 @@
     "overall_pct": 82.9,
     "grade": "C",
     "grade_cap_reason": "live WCAG 2.2 AA failure",
-    "slop_score": 13,
+    "slop_score": 10,
     "slop_band": "isolated"
   },
   "findings": [
