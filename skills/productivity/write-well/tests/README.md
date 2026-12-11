@@ -12,9 +12,10 @@ Asserts the design contract of `SKILL.md` and its references:
 - The craft canon rules, the rules-as-defaults meta-rule, and the refusal to import grammar superstitions
 - Register-first rules and the punchy closer named as a tell
 - Ogilvy and Strunk & White incorporation points
+- **1.3:** span-by-span editing, the skeleton pass, fact preservation, strength tiers, patterns #30 to #37 and their credits, the readers-not-detectors gotcha, the rewritten emotion rule, one em-dash budget, and `scripts/scan.py` run against a sloppy and a clean fixture (it must flag one and stay quiet on the other, skip code, and use only the standard library)
 - **1.2:** the changelog lives in `CHANGELOG.md`, the hollow vs earned contrast test, the specificity ladder and rule priority, the analogy gate and stock metaphors, `references/openers.md`, and the but/therefore beat test
 - **1.1:** the substance gate (brief, never invent, `[NEED:` marker), tic-safe cloning (structural hard constraint, tics never required), the edit feedback loop, the voice-fidelity reference, and the model-drift gotcha
-- **Self-containment:** no personal-project names in the skill or its references
+- **Self-containment:** no personal-project names in the skill, references, scripts or fixtures, checked against a private term list (`WW_PRIVATE_TERMS` or `tests/private-terms.local`, never committed); without one the check prints SKIP
 - **Dogfood:** em-dash density of `SKILL.md` and the purged reference files stays under budget
 - Conventions: Gotchas, Changelog, 500-line cap
 
