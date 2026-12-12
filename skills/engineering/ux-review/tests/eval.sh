@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Structural + arithmetic eval for ux-review (1.2), including the slop, imagery and motion passes.
+# Structural + arithmetic eval for ux-review (1.4), including the slop, imagery and motion passes.
 #
 # The skill's runtime output is model-written, so this eval pins two things a model cannot
 # be trusted to hold by itself: the design contract in SKILL.md and references/, and the
@@ -84,8 +84,8 @@ c=0; for l in $LAWS; do grep -qE "^\| $l \|" references/laws.md && c=$((c+1)) ||
 c=0; for i in 1 2 3 4 5 6 7 8 9 10; do grep -qE "^\| H$i \|" references/heuristics.md && c=$((c+1)); done
 [ "$c" -eq 10 ] && pass "H1-H10 in heuristics.md" || fail "heuristics.md has $c/10"
 for s in Apache-2.0 MIT 'Next Level Builder'; do chk "sources.md credits: $s" "$s" references/sources.md; done
-c=0; for i in $(seq -w 1 33); do grep -qE "^\| T$i \|" references/slop-tells.md && c=$((c+1)) || echo "  missing T$i"; done
-[ "$c" -eq 33 ] && pass "T01-T33 in slop-tells.md" || fail "slop-tells.md has $c/33"
+c=0; for i in $(seq -w 1 42); do grep -qE "^\| T$i \|" references/slop-tells.md && c=$((c+1)) || echo "  missing T$i"; done
+[ "$c" -eq 42 ] && pass "T01-T42 in slop-tells.md" || fail "slop-tells.md has $c/42"
 chk "slop: floor checks section" '## Floor checks' references/slop-tells.md
 chk "slop weights labelled uncalibrated" 'Weights are a starting point, calibrate.' references/slop-tells.md
 for s in 'Han Kim / IOV Labs' 'Gesso Build, Inc.' 'Hallmark contributors' 'Feranmi' 'Miqdad Badjuber' 'cited, not copied'; do chk "slop attribution: $s" "$s" references/slop-tells.md; done
@@ -117,7 +117,10 @@ chk "fix step: brand system first, guideline last" 'from the brand'"'"'s documen
 chk "motion: timing read from source counts" 'Timing read from source counts.'
 chk "refutation fallback without a sub-agent tool" 'No sub-agent tool in the harness'
 chk "platform: native and Flutter equivalents" '**Native and Flutter apps.**' references/platform-targets.md
-grep -qF "T01-T33" references/findings-schema.json && pass "schema rule names T01-T33" || fail "schema rule still names T01-T28"
+grep -qF "T01-T42" references/findings-schema.json && pass "schema rule names T01-T42" || fail "schema rule is out of date"
+chk "1.4: template chrome split note" '**Template chrome, split out in 1.4.**' references/slop-tells.md
+chk "1.4: headline pill stays T31" 'A pill above the headline is T31' references/slop-tells.md
+chk "1.4: pill gotcha" '**A pill is not a label.** T34'
 for l in '**research**' '**standard**' '**platform**' '**practitioner**' '**house heuristic**'; do chk "motion: strength label $l" "$l" references/motion.md; done
 ! grep -qi 'reel heuristic' references/motion.md && pass "motion: no reel-sourced thresholds" || fail "motion: reel heuristic still present"
 chk "motion: lens not scored" 'Animation principles lens (not scored' references/motion.md
@@ -198,7 +201,7 @@ W = {}; proof = set()
 for line in open("references/slop-tells.md"):
     m = re.match(r"\| (T\d\d) \|(?:[^|]*\|){3} ([^|]+) \|", line)
     if m: (proof.add(m.group(1)) if m.group(2).strip() == "P0" else W.__setitem__(m.group(1), int(m.group(2))))
-res(sum(W.values()) == 131 and proof == {"T14", "T15", "T16", "T21"}, f"slop style weights sum {sum(W.values())}, proof tells {sorted(proof)}")
+res(sum(W.values()) == 164 and proof == {"T14", "T15", "T16", "T21"}, f"slop style weights sum {sum(W.values())}, proof tells {sorted(proof)}")
 sc = ex["scores"]
 res(sorted(sc["laws"]) == sorted(laws), "example scores all 30 laws")
 res(sorted(sc["heuristics"]) == sorted(H), "example scores H1-H10")
