@@ -113,7 +113,11 @@ chk "guidelines: never a grade cap" 'It never caps a grade' references/craft-gui
 chk "guidelines: labelled house heuristics" '**house heuristics**' references/craft-guidelines.md
 chk "guidelines: fix values brand, then page scale, then guideline" '## Using guidelines in fixes' references/craft-guidelines.md
 chk "guidelines: warn against becoming the next template" 'Do not let the guidelines become the next template.' references/craft-guidelines.md
-chk "fix step: brand system first, guideline last" 'from the brand'"'"'s documented system first'
+chk "fix step: brand system first, guideline last"
+chk "motion: timing read from source counts" 'Timing read from source counts.'
+chk "refutation fallback without a sub-agent tool" 'No sub-agent tool in the harness'
+chk "platform: native and Flutter equivalents" '**Native and Flutter apps.**' references/platform-targets.md
+grep -qF "T01-T33" references/findings-schema.json && pass "schema rule names T01-T33" || fail "schema rule still names T01-T28" 'from the brand'"'"'s documented system first'
 for l in '**research**' '**standard**' '**platform**' '**practitioner**' '**house heuristic**'; do chk "motion: strength label $l" "$l" references/motion.md; done
 ! grep -qi 'reel heuristic' references/motion.md && pass "motion: no reel-sourced thresholds" || fail "motion: reel heuristic still present"
 chk "motion: lens not scored" 'Animation principles lens (not scored' references/motion.md

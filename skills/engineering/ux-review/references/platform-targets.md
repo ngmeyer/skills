@@ -28,6 +28,19 @@ Deterministic tools supply most of these: an axe-core scan per route via `@axe-c
 | 3.3.3 | Error suggestion: when the fix is known ("use the format MM/YY", "the passwords don't match"), the message says it | A bare "Invalid" fails when the form knows what it wanted. [Understanding 3.3.3](https://www.w3.org/WAI/WCAG22/Understanding/error-suggestion.html) |
 | 4.1.2 | Name, role, value for custom controls | |
 
+**Native and Flutter apps.** Several checks are written in web terms. Use these equivalents and say so in `evidence`:
+
+| Web check | Native and Flutter equivalent |
+|---|---|
+| 1.3.1 error tied by `aria-describedby` | The error is the field's own error text (`InputDecoration.errorText` in Flutter), not only a snackbar or a block elsewhere; a snackbar alone fails 1.3.1, an announced error with no field link passes 3.3.1 |
+| Focus after a failed submit (`document.activeElement`) | The first invalid field takes focus (`FocusNode.requestFocus`), or an announced summary names the fields |
+| 1.4.4 viewport zoom | The system text size: render at 200% text scale (`textScaler` in a test, Larger Text on iOS, Font size on Android) and check nothing clips, overlaps or truncates the primary task |
+| 1.4.10 reflow at 320 CSS px | Render at the narrowest supported phone width with large text on |
+| 1.4.13 and sticky hover | n/a on touch-only targets; apply to iPad pointer and desktop builds |
+| Every tappable control has a name (4.1.2) | Flutter `labeledTapTargetGuideline`; a full-screen tap catcher (a keyboard-dismiss `GestureDetector`) fails it unless excluded from semantics |
+
+Craft guidelines measured in px (G03-G05, G09) use logical pixels on native and Flutter.
+
 Spec: [WCAG 2.2](https://www.w3.org/TR/WCAG22/) and [What's new in 2.2](https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/). Score only the SCs you could check; list the rest as `n/a` with `reason: "screenshot-only"` or the missing tool. Never guess a code-dependent check from pixels.
 
 ## Platform items (`scores.platform`)
