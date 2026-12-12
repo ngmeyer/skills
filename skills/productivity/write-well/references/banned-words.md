@@ -1,6 +1,6 @@
 # Banned Words & Phrases
 
-Hard ban in narration and long-form content. These are statistically overrepresented in AI-generated text and are exactly what AI-text detectors weight, so they earn a stronger ban than the generic vocabulary list.
+Hard ban in narration and long-form content. These are statistically overrepresented in AI-generated text, and readers who have seen enough of it now stop trusting a piece at the first one, so they earn a stronger ban than the generic vocabulary list. The reason is the reader, not detection software.
 
 ## Scope
 
@@ -27,6 +27,8 @@ This file is the **phrase and structural blacklist:** the specific phrasings and
 - myriad / juxtaposition / dichotomy (unless in character dialogue)
 - genuinely / honestly / straightforward (hedging adverbs)
 - steeled himself/herself
+- supercharge / unleash / elevate / reimagine(d) / world-class / game-changer (hype verbs and labels in copy)
+- lean into / double down / circle back / moving forward (as business filler)
 
 ## Phrase Blacklist
 
@@ -40,6 +42,8 @@ This file is the **phrase and structural blacklist:** the specific phrasings and
 - "with bated breath"
 - "It's worth noting that..." / "At the end of the day..."
 - "Moreover" / "Furthermore" / "Additionally" (transition crutches; just start the sentence)
+- "Her chest tightened" / "a breath she didn't know she was holding" / "a knot in his stomach" / "the pit of her stomach" (stock body reactions; see prose-craft #4)
+- "And that's okay." / "And that's the point." (the permission or verdict coda; see edit catalog #30)
 
 ## Stock Metaphors for Abstract Work
 

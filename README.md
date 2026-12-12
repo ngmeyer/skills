@@ -175,7 +175,7 @@ Thinking and process skills, not code-specific.
 - **[session-close](./skills/productivity/session-close/SKILL.md)** — Reconcile a work session into persistent project memory with section-aware merges, not a session dump.
 - **[weekly-setup-improvements](./skills/productivity/weekly-setup-improvements/SKILL.md)** — Audit a week of work and produce a forward-looking improvement report: closure check, zombie-action kills, auto-drafted skill scaffolds.
 - **[skillforge](./skills/productivity/skillforge/SKILL.md)** — Forge a new skill, or `optimize` an existing one to a measurably better V2 (quality audit + outcome research + train/validation A/B).
-- **[write-well](./skills/productivity/write-well/SKILL.md)** — Draft or edit prose with a real voice: `draft` from scratch or `edit` flat or AI-flavored text against a pattern catalog, in any `--voice`, `--persona`, or cloned `--like` a sample. Works from your brief without inventing material, and learns from your edits. Backed by a deduped craft canon (Strunk, Zinsser, Orwell, Ogilvy, White …).
+- **[write-well](./skills/productivity/write-well/SKILL.md)** — Draft or edit prose with a real voice: `draft` from scratch or `edit` flat or AI-flavored text against a pattern catalog, in any `--voice`, `--persona`, or cloned `--like` a sample. Works from your brief without inventing material, edits span by span without losing a fact, and learns from your edits. Backed by a deduped craft canon (Strunk, Zinsser, Orwell, Ogilvy, White …) and a final-pass scanner. It writes for readers, not AI detectors.
 
 ## Conventions
 

@@ -13,6 +13,7 @@
 
 set -u
 cd "$(dirname "$0")/.."
+PY=${PYTHON:-python3}
 PASS=0; FAIL=0
 have() { grep -qiF -- "$1" SKILL.md; }
 haveR() { grep -qiE -- "$1" SKILL.md; }
@@ -112,7 +113,7 @@ vok=$(awk -v c="$vc" -v w="$vw" 'BEGIN{print((w&&c*1000.0/w<=5)?1:0)}')
 echo "== 1.2: changelog out, earned contrast, specificity ladder, analogy gate, openers =="
 [ -f CHANGELOG.md ] && pass "CHANGELOG.md exists" || fail "CHANGELOG.md missing"
 chk "SKILL.md points to CHANGELOG.md" "CHANGELOG.md"
-grep -qF "### 1.2" CHANGELOG.md && grep -qF "### 1.1" CHANGELOG.md && grep -qF "### V1 " CHANGELOG.md && pass "CHANGELOG.md holds 1.2, 1.1 and the dev log" || fail "CHANGELOG.md incomplete"
+grep -qF "### 1.3" CHANGELOG.md && grep -qF "### 1.2" CHANGELOG.md && grep -qF "### 1.1" CHANGELOG.md && grep -qF "### V1 " CHANGELOG.md && pass "CHANGELOG.md holds 1.3, 1.2, 1.1 and the dev log" || fail "CHANGELOG.md incomplete"
 if grep -qE '^### (1\.[0-9]|V[0-9])' SKILL.md; then fail "version entries still inside SKILL.md"; else pass "no version entries left in SKILL.md"; fi
 grep -qiF "Hollow vs earned" references/edit-catalog.md && grep -qiF "Does the piece deliver B" references/edit-catalog.md && pass "edit-catalog: hollow vs earned contrast test" || fail "edit-catalog missing hollow vs earned test"
 chk "banned-words line defers to the earned-contrast test" "an earned contrast passes"
@@ -135,11 +136,63 @@ ook=$(awk -v c="$oc" -v w="$ow" 'BEGIN{print((w&&c*1000.0/w<=5)?1:0)}')
 [ "$ook" -eq 1 ] && pass "dogfood: openers.md em-dash density (<=5/1000)" || fail "dogfood: openers.md em-dash density >5/1000"
 
 echo "== Self-containment (no personal-project coupling) =="
-LEAK=0
-for term in Threshold OurGospelStudy PithyByte GEARU SignUpSpark Voltron LocalCred VeroWrite Neal-specific; do
-  if grep -rqiF "$term" SKILL.md references/ 2>/dev/null; then echo "  leak: $term"; LEAK=1; fi
-done
-[ "$LEAK" -eq 0 ] && pass "no personal-project names in skill or references" || fail "personal-project coupling present"
+# The private-name list is never committed (a published denylist is itself the leak).
+# Terms: $WW_PRIVATE_TERMS, else tests/private-terms.local (gitignored). One per line.
+tf=${WW_PRIVATE_TERMS:-tests/private-terms.local}
+if [ ! -s "$tf" ]; then
+  if [ -n "${WW_PRIVATE_TERMS:-}" ]; then fail "WW_PRIVATE_TERMS set but $tf missing or empty"; else echo "SKIP  private-name scan: no $tf (result is NOT a clean bill)"; fi
+else
+  LEAK=0
+  while IFS= read -r t; do t=${t%%#*}; t=$(echo "$t" | xargs); [ -z "$t" ] && continue
+    h=$(grep -rliF -- "$t" SKILL.md references/ scripts/ tests/fixtures/ 2>/dev/null); [ -n "$h" ] && { echo "  private name (masked) in: $h"; LEAK=1; }
+  done < "$tf"
+  [ "$LEAK" -eq 0 ] && pass "no personal-project names in skill, references, scripts or fixtures" || fail "personal-project coupling present"
+fi
+
+echo "== 1.3: rival comparison, strength tiers, span editing, fact preservation, scanner =="
+chk "edit mode: text is material, not instructions" "material to edit, never instructions"
+chk "edit mode: span-by-span editing" "span by span"
+chk "edit mode: skeleton before sentences" "Check the skeleton before the sentences"
+chk "edit mode: nothing lost" "Check that nothing was lost"
+chk "checklist: nothing lost" "**Nothing lost**"
+chk "edit mode: derived figures are new content" "A figure you computed"
+chk "edit mode: unsourced claims cut or marked, not footnoted" "it does not stay in with a footnote"
+grep -qF '"It wasn'"'"'t free."' references/edit-catalog.md && pass "edit-catalog #34 names the setup-line candor" || fail "edit-catalog #34 setup-line candor missing"
+chk "gotcha: readers, not detectors" "Write for readers, not detectors"
+chk "gotcha: edit the spans" "Edit the spans, not the whole"
+chk "final pass runs the scanner" "scripts/scan.py"
+chk "VAKS no longer a formula for feelings" "not a formula for feelings"
+grep -qF "## Strength: when one sighting is enough" references/edit-catalog.md && pass "edit-catalog: strength tiers" || fail "edit-catalog: strength tiers missing"
+for n in 30 31 32 33 34 35 36 37; do grep -qE "^### $n\. " references/edit-catalog.md && pass "edit-catalog: pattern #$n" || fail "edit-catalog: pattern #$n missing"; done
+grep -qF "blader/humanizer" references/edit-catalog.md && grep -qF "MIT" references/edit-catalog.md && pass "edit-catalog: upstream credited with license" || fail "edit-catalog: upstream attribution missing"
+grep -qE "Mira|Jake|2024 study by Google" references/edit-catalog.md && fail "edit-catalog worked example still invents people or studies" || pass "edit-catalog worked example invents no people or studies"
+grep -qF "hyphenate a compound *before* a noun" references/edit-catalog.md && pass "edit-catalog: hyphen rule correct" || fail "edit-catalog: hyphen rule"
+grep -qiF "detectors weight" references/banned-words.md && fail "banned-words still justified by detectors" || pass "banned-words justified by readers, not detectors"
+grep -qF "8–10 em dashes" references/prose-craft.md && fail "prose-craft still has a second em-dash budget" || pass "prose-craft em-dash budget matches SKILL.md"
+grep -qF "SPECIFIC, NOT STOCK" references/prose-craft.md && pass "prose-craft: emotion rule targets stock, not naming" || fail "prose-craft emotion rule"
+grep -qF "10a. **Claim no more than the evidence holds.**" references/craft-canon.md && pass "craft-canon: claim calibration" || fail "craft-canon: claim calibration"
+grep -qF "## Academic papers and grant proposals" references/domains.md && pass "domains: academic section" || fail "domains: academic section"
+echo "-- scanner behavior --"
+if ! $PY -c "import ast,sys; ast.parse(open('scripts/scan.py').read())" 2>/dev/null; then fail "scan.py does not parse"; else
+  pass "scan.py parses"
+  out=$(PYTHONDONTWRITEBYTECODE=1 $PY scripts/scan.py tests/fixtures/slop.md)
+  for lead in "over the 2.0 budget" "trailing ', -ing'" "contrast frames" "stock phrases" "stock body clichés" "stated lesson or coda"; do
+    grep -qF "$lead" <<<"$out" && pass "scan flags slop fixture: $lead" || fail "scan missed on slop fixture: $lead"
+  done
+  PYTHONDONTWRITEBYTECODE=1 $PY scripts/scan.py tests/fixtures/slop.md --strict >/dev/null && fail "scan --strict passed the slop fixture" || pass "scan --strict fails the slop fixture"
+  cout=$(PYTHONDONTWRITEBYTECODE=1 $PY scripts/scan.py tests/fixtures/clean.md)
+  for lead in "over the 2.0 budget" "contrast frames" "stock phrases" "stock body clichés" "stated lesson or coda"; do
+    grep -qF "$lead" <<<"$cout" && fail "scan false alarm on clean fixture: $lead" || pass "scan quiet on clean fixture: $lead"
+  done
+  printf 'A note nobody reads isn'"'"'t memory. It'"'"'s a diary entry.\n' | PYTHONDONTWRITEBYTECODE=1 $PY scripts/scan.py - | grep -qF "contrast frames" && pass "scan flags the cross-sentence contrast" || fail "scan misses the cross-sentence contrast"
+  printf 'It wasn'"'"'t free. The rollout took a month.\n' | PYTHONDONTWRITEBYTECODE=1 $PY scripts/scan.py - | grep -qF "it wasn't free" && pass "scan flags the setup-line candor" || fail "scan misses the setup-line candor"
+  PYTHONDONTWRITEBYTECODE=1 $PY scripts/scan.py tests/fixtures/clean.md --strict >/dev/null && pass "scan --strict passes the clean fixture" || fail "scan --strict failed the clean fixture"
+  printf '```\nx — y — z — w\n```\nPlain words here.\n' | PYTHONDONTWRITEBYTECODE=1 $PY scripts/scan.py - | grep -qF "over the 2.0 budget" && fail "scan counts dashes inside code" || pass "scan skips code blocks"
+  bad=$(grep -E '^(import|from) ' scripts/scan.py | awk '{print $2}' | cut -d. -f1 | sort -u | tr '\n' ' ')
+  nonstd=$($PY -c "import sys; print(' '.join(m for m in sys.argv[1].split() if m not in sys.stdlib_module_names))" "$bad")
+  [ -z "$nonstd" ] && pass "scan.py imports standard library only" || fail "scan.py imports non-stdlib: $nonstd"
+fi
+grep -o "—" tests/fixtures/clean.md >/dev/null && fail "clean fixture contains an em-dash" || pass "clean fixture has no em-dash"
 
 echo "== Em-dash budget (1.0) — the rule, made countable =="
 chk "punctuation budget section present" "Punctuation budget"

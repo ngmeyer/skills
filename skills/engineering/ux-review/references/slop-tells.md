@@ -1,6 +1,8 @@
-# Slop tell catalog (T01-T37)
+# Slop tell catalog (T01-T42)
 
-**Weights are a starting point, calibrate.** They are adapted from the IOV Labs tell weights (hankimis/ai-design-tells), where higher is a stronger signal; tells with no IOV weight got a proposed one. Style weights sum to 151 (T24-T28, the imagery tells from Hallmark, added 19 in 1.2; T29-T37, the template-chrome and copy tells, added 33 in 1.3). Proof tells (marked P0) carry no weight: they gate, they do not score, and T14-T16 reach P0 only under the unsourced-claim guard in SKILL.md. Detect: `tokens` = CSS and design tokens, `styles` = computed styles, `DOM`, `visual` = screenshots, `copy` = visible text, `ask` = a source from the caller or `proof.json`.
+**Weights are a starting point, calibrate.** They are adapted from the IOV Labs tell weights (hankimis/ai-design-tells), where higher is a stronger signal; tells with no IOV weight got a proposed one. Style weights sum to 164 (T24-T28, the imagery tells from Hallmark, added 19 in 1.2; T29-T33 added 13 in 1.3; T34-T42, the template-chrome and copy tells, added 33 in 1.4).
+
+**Tells go stale.** The catalog describes what unedited model output looks like now, and that moves as the models change. Each tell carries the release that added it; recheck the list against fresh model output about every three months and retire tells that no longer appear (practice from unslop, see Sources). Proof tells (marked P0) carry no weight: they gate, they do not score, and T14-T16 reach P0 only under the unsourced-claim guard in SKILL.md. Detect: `tokens` = CSS and design tokens, `styles` = computed styles, `DOM`, `visual` = screenshots, `copy` = visible text, `ask` = a source from the caller or `proof.json`.
 
 | id | Tell | Family | Detect | Wt | False-positive guard (craft credit) |
 |---|---|---|---|---|---|
@@ -32,19 +34,24 @@
 | T26 | Mock or stock in place of the real thing: a hand-built mock of a product that exists and could be screenshotted, or a generic stock photo (laptop on a desk, city at night, handshake, smiling team) that fails the deletion test | imagery | visual | 4 | Pre-launch product with no screens yet, samples marked as samples |
 | T27 | Timid imagery: the subject is physical (a place, food or drink, an object, a craft, an event, people at work) and the page shows no photographs, or only thumbnails | imagery | visual | 4 | n/a on word-led pages (docs, an API, a CLI) and on software where the product UI leads and is shown large |
 | T28 | Counting device: a row or grid of identical marks standing for a quantity | imagery, layout | visual, DOM | 2 | A real chart of real data |
-| T29 | Tags and pills: small rounded badges with small text (under about 14 px) used as labels, plan or status markers, or as a pill above the headline | layout, type | DOM, styles | 5 | A working filter chip, or a real status in a dense app table |
-| T30 | Periods in titles: a heading that ends in a period, or a headline built from two clipped sentences ("Plans first. Acts second.") | copy | copy, delegate | 3 | A title that quotes a full sentence |
-| T31 | Type by reflex: negative letter-spacing on headlines, a display serif (Instrument Serif and its kind) dropped in for flavor, italics scattered for emphasis | type | styles | 4 | A documented type system that names the face, tracking and italic use |
-| T32 | Mono as decoration: monospace labels and subtitles, file-path "code breadcrumbs", ASCII art, on a product that is not a developer tool | type, layout | styles, visual | 4 | Developer tool where the path or the code is the content |
-| T33 | Divider and border habit: a hairline between every block, every group in its own bordered container | surface | styles, visual | 4 | Tables and forms where the line separates data |
-| T34 | Tint sprawl: many shades and opacities of one color (`/10` fills, `/30` borders, `/90` text) where a few tokens would do | color | tokens | 4 | A documented scale with a named use for each step |
-| T35 | Over-detailed fake UI and diagrams: a hand-built panel or diagram with more rows, bars and labels than a reader can take in | imagery | visual | 3 | A real screenshot, or a diagram the copy walks through |
-| T36 | Texture by reflex: dithering, squircle tiles | surface, imagery | visual, styles | 2 | The texture is a documented brand asset |
-| T37 | Inverted and redundant sentences: copy that leads with the feature and ends on the plan or limit ("Reports are on the paid plan") where it could say what the reader gets, or a line that restates its heading | copy | copy, delegate | 4 | None. Lead with who acts and what they get |
+| T29 | Colored glow: a tinted `box-shadow` or blur halo around cards, buttons or the hero, colored rather than a neutral shadow | surface, color | tokens | 3 | A documented brand glow used on one element |
+| T30 | Colored left-bar callouts: a thick accent `border-left` on cards, quotes or notes as decoration | surface | tokens | 2 | A documented callout component with distinct meanings (note, warning) |
+| T31 | Announcement pill above the headline ("Introducing", "New", a sparkle) with no real announcement behind it | copy, layout | DOM, visual | 3 | A dated launch linked to its post |
+| T32 | Hover lift or scale on cards that are not links or buttons | states | DOM | 3 | None. Also `H4`: the motion promises a click that does nothing |
+| T33 | Celebration on a routine action: confetti or a burst for saving a setting or sending a message | motion | DOM, interaction | 2 | A real milestone the user worked toward (first publish, a goal reached) |
+| T34 | Tags and pills: small rounded badges with small text (under about 14 px) used as labels, plan or status markers | layout, type | DOM, styles | 5 | A working filter chip, or a real status in a dense app table. A pill above the headline is T31 |
+| T35 | Periods in titles: a heading that ends in a period, or a headline built from two clipped sentences ("Plans first. Acts second.") | copy | copy, delegate | 3 | A title that quotes a full sentence |
+| T36 | Type by reflex: negative letter-spacing on headlines, a display serif (Instrument Serif and its kind) dropped in for flavor, italics scattered for emphasis | type | styles | 4 | A documented type system that names the face, tracking and italic use |
+| T37 | Mono as decoration: monospace labels and subtitles, file-path "code breadcrumbs", ASCII art, on a product that is not a developer tool | type, layout | styles, visual | 4 | Developer tool where the path or the code is the content |
+| T38 | Divider and border habit: a hairline between every block, every group in its own bordered container | surface | styles, visual | 4 | Tables and forms where the line separates data |
+| T39 | Tint sprawl: many shades and opacities of one color (`/10` fills, `/30` borders, `/90` text) where a few tokens would do | color | tokens | 4 | A documented scale with a named use for each step |
+| T40 | Over-detailed fake UI and diagrams: a hand-built panel or diagram with more rows, bars and labels than a reader can take in | imagery | visual | 3 | A real screenshot, or a diagram the copy walks through |
+| T41 | Texture by reflex: dithering, squircle tiles | surface, imagery | visual, styles | 2 | The texture is a documented brand asset |
+| T42 | Inverted and redundant sentences: copy that leads with the feature and ends on the plan or limit ("Reports are on the paid plan") where it could say what the reader gets, or a line that restates its heading | copy | copy, delegate | 4 | None. Lead with who acts and what they get |
+
+**Template chrome, split out in 1.4.** T34-T42 name tells that T17, T20 and T26 only brushed. File the specific tell when it fits: a pill is T34 (T31 when it sits above the headline), a period in a title is T35, a monospace label is T37. T17 keeps eyebrows, all-caps subtitles and 01/02/03 numbering, and T02 and T24 keep gradient backgrounds.
 
 **Imagery tells and the imagery pass.** T24-T28 are style tells like the rest; [imagery.md](imagery.md) (I01-I10) is the pass that checks pictures that are present, files under WCAG items, laws and heuristics, and gives craft credit for rich imagery done well. A full-bleed photograph behind the head is never a tell by itself.
-
-**Template chrome, split out in 1.3.** T29-T37 name tells that T17, T20 and T26 only brushed. File the specific tell when it fits: a pill is T29, not T17; a period in a title is T30. T17 keeps eyebrows, all-caps subtitles and 01/02/03 numbering, and T02 and T24 keep gradient backgrounds.
 
 ## Floor checks
 
@@ -57,6 +64,9 @@ Deterministic checks from Hallmark's floor. Each files under an existing item, n
 | Container and grids stretch at 1920 instead of the gutters growing | 1920 capture: measure and grid track widths | `cognitive-load` (line length past about 90 characters) |
 | More than about 80 visible words on one marketing screen, or a hero with more than a headline, one sentence and its actions | Visible-text count per viewport-height band | `cognitive-load`, `delegate_to: "write-well"` |
 | A literal color or `font-family` outside the token block | Stylesheet scan | `H4`, with T01 or T03 in `also` when they match |
+| Neutrals that lean both warm and cool | DOM color inventory in OKLCH: grey surfaces and text with hues on both the warm and cool side | `H4` (severity 1, **house heuristic**) |
+| Near-duplicate color tokens | Two tokens within about 0.02 of each other in OKLCH, used for the same role | `H4` (severity 1, **house heuristic**) |
+| Numbers that do not line up | Numeric table columns left-aligned or in proportional figures (no `tabular-nums`) | `H4` (severity 1) |
 
 ## Sources and attribution
 
@@ -72,6 +82,8 @@ Ideas below are paraphrased; no text is copied unless marked.
 | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | Apache-2.0 | Optional `detect --json` pre-pass; tell ideas (gradient text, radius, gray on color). Paraphrased only, so no NOTICE is carried |
 | [Anthropic frontend-design](https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md) | Apache-2.0 | The list of next-generation defaults behind T17 and T23. Paraphrased only |
 | [febbhav/signs-of-ai-design](https://github.com/febbhav/signs-of-ai-design) | No license asserted: cited, not copied | Tell ideas and false-positive notes, paraphrased |
-| "20 AI design slop indicators", a short video by a designer posting as charles.unemployed (2026) | No license asserted: cited, not copied | The checklist behind T29-T36, paraphrased |
 | [16 CFR Part 465](https://www.ecfr.gov/current/title-16/chapter-I/subchapter-D/part-465) | US federal rule | The legal basis for treating fake reviews and testimonials as P0 |
 | [Wikipedia: Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing) | CC BY-SA, cited | The "signs, not proof" framing; copy tells T12 and T13 |
+| [LemonFace0309/charles-skills](https://github.com/LemonFace0309/charles-skills) (charles-unslop, charles-color-analysis, charles-design-principles) | MIT, Copyright (c) 2026 Charles Liu | In 1.3: tells T29-T33 and the color floor checks, paraphrased |
+| "20 AI design slop indicators", a short video by a designer posting as charles.unemployed (2026), likely the author of charles-skills | No license asserted: cited, not copied | The checklist behind T34-T41, paraphrased |
+| [heydamir/unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky, via charles-unslop | CC BY 4.0, credited | The dated signs list and the three-month recheck; T29-T33 ideas, paraphrased |

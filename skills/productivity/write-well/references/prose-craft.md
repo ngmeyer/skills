@@ -4,7 +4,7 @@
 
 These rules identify and eliminate patterns that flag **fiction prose** as machine-generated. They're designed to make narrative writing (novel chapters, short stories, fictional anecdotes inside essays) feel authentically human-written. Apply them during drafting and revision.
 
-**For nonfiction surfaces** (articles, blog posts, marketing copy, landing pages, explainers), use [edit-catalog.md](edit-catalog.md) instead. That file holds the 29-pattern AI-tell catalog.
+**For nonfiction surfaces** (articles, blog posts, marketing copy, landing pages, explainers), use [edit-catalog.md](edit-catalog.md) instead. That file holds the AI-tell catalog, with strength tiers.
 
 **Cross-surface notes:** Rules 1 (tricolon), 2 (em dash), 5 (imperfect symmetry / parallel constructions), and 16 (American English) also apply to nonfiction, with different calibration. Fiction is stricter because narrative voice has tighter rhythm constraints. Don't paste fiction calibration onto nonfiction or vice versa; the edit catalog calibrates each pattern for nonfiction.
 
@@ -22,13 +22,17 @@ Do not default to groups of three. Use two, four, or one. When three items appea
 Triple anaphora ("He loved X. He loved Y. He loved Z.") is the single biggest AI flag. Never use it.
 
 ### 2. EM DASH BUDGET
-Maximum 8–10 em dashes per 2,500 words. Most connective work should be done by commas, periods, colons, or semicolons. Em dashes are for genuine interruptions, reversals, or parenthetical asides that need emphasis. If an em dash could be a comma, make it a comma.
+Same budget as SKILL.md: aim for zero, cap at about 2 per 1,000 words (5 per 2,500), unless the voice being written runs on them. Most connective work should be done by commas, periods, colons, or semicolons. Em dashes are for genuine interruptions, reversals, or parenthetical asides that need emphasis. If an em dash could be a comma, make it a comma.
 
 ### 3. NO "NOT X — Y" TICS
 The construction "Not [expected thing] — [surprising reframe]" is an AI fingerprint. Limit to one per chapter, maximum two if both are doing real work. When tempted to write "Not panic — something lower," just write the something lower.
 
-### 4. PHYSICAL OVER LABELED EMOTIONS
-Emotions should be felt in the body, not cataloged as vocabulary words.
+### 4. EMOTION: SPECIFIC, NOT STOCK
+The failure is not naming a feeling; it is reaching for the stock version of it. Two stock versions, both model habits:
+- **The catalog:** emotions listed as vocabulary ("Contentment. Safety. Nothing complicated.").
+- **The stock body:** the same few reactions on every page ("her chest tightened", "breath he didn't know he was holding", "a knot in her stomach"). Studies of model fiction find it leans on physical reactions far more than human writers do, and human writers name a feeling outright more often.
+
+So: name the feeling plainly when that is the true, quick line ("She was angry, and she didn't hide it"). Spend a physical detail when it is specific to this person in this moment, the one a reader would not have predicted. A stock body reaction is a cliché wherever it appears; `scripts/scan.py` flags the commonest.
 
 **Bad:** "Contentment. Safety. Nothing complicated."
 **Better:** "The slow pulse of a mind with nowhere it needed to be."
@@ -36,7 +40,7 @@ Emotions should be felt in the body, not cataloged as vocabulary words.
 **Bad:** "not intrusive, just present"
 **Better:** "settling over him the way sun lands on the back of your neck"
 
-Show the body doing something — hands tightening, jaw shifting, breath catching — rather than naming the emotion. "She was angry" tells. "Her hands went flat on her knees and she was breathing through her teeth" shows.
+When you do show the body, make it particular. "Her hands went flat on her knees and she was breathing through her teeth" earns its place because it is this character's tell, not the genre's. "Her jaw tightened" does not.
 
 ### 5. IMPERFECT SYMMETRY
 Human prose is lopsided. AI prose balances both halves of a sentence too perfectly. When a sentence lands too neatly, roughen the ending.
