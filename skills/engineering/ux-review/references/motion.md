@@ -110,7 +110,7 @@ Fitts's law, Hick's law, and the Doherty threshold are already in [laws.md](laws
 ### M20 Frequency budget
 
 **Rule:** The more often an interaction happens, the shorter and subtler its motion, down to none. Never file missing motion on a frequent control; file motion that makes a frequent action wait.
-**Threshold:** A control used several times per session: about 150 ms or no motion (**house heuristic**).
+**Threshold:** A control used several times per session: about 150 ms or no motion (**house heuristic**). Changes driven by the keyboard (moving a highlight with the arrow keys, switching tabs with a shortcut) do not animate at all: the highlight lands on the next frame. In a group of tooltips, only the first waits before opening; the rest open at once while the pointer stays in the group.
 **File under:** H7, `cognitive-load`.
 **Source:** [Apple HIG: Motion](https://developer.apple.com/design/human-interface-guidelines/motion), "avoid adding motion to UI interactions that occur frequently" (platform); [NN/g: animation duration](https://www.nngroup.com/articles/animation-duration/) (practitioner).
 
@@ -155,6 +155,14 @@ Fitts's law, Hick's law, and the Doherty threshold are already in [laws.md](laws
 **Threshold:** Turn Reduce Motion on; the state must still be perceivable.
 **File under:** H1.
 **Source:** [Apple HIG: Motion](https://developer.apple.com/design/human-interface-guidelines/motion), "avoid using it as the only way to communicate important information" (platform); [Astryx `design:motion` DR5](https://github.com/meta/astryx/blob/main/docs/design/motion.md) (platform); [NN/g: role of animation](https://www.nngroup.com/articles/animation-purpose-ux/), change blindness (practitioner).
+
+### M27 The first frame is the real state
+
+**Rule:** What paints first is what the user will see once things settle. No control flips from a default to the stored value after storage or data loads (a toggle that renders off, then snaps on). A pending button keeps its width while its label changes. A spinner for a wait that ends in under about 300 ms is not shown at all, and one that does appear stays for about 500 ms so it does not flash.
+**Threshold:** Compare the first painted frame with the settled frame on each captured route: any control whose state or size changes without user input is a miss. Lighthouse CLS above 0.1 on any route is a miss. The 300 ms and 500 ms figures are a **house heuristic**.
+**File under:** H1, also `doherty-threshold`; a layout jump that moves a target under the pointer also `fittss-law`.
+**Source:** [web.dev: Cumulative Layout Shift](https://web.dev/articles/cls), "good" at 0.1 or less (platform); [Nielsen: response times](https://www.nngroup.com/articles/response-times-3-important-limits/) (practitioner); first-frame and spinner-flash timings from charles-polish and charles-design-principles (practitioner, uncited).
+**Reduced motion:** Applies unchanged; this is about state, not animation.
 
 ## Animation principles lens (not scored, never a finding on its own)
 

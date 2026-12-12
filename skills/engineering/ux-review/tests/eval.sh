@@ -84,16 +84,27 @@ c=0; for l in $LAWS; do grep -qE "^\| $l \|" references/laws.md && c=$((c+1)) ||
 c=0; for i in 1 2 3 4 5 6 7 8 9 10; do grep -qE "^\| H$i \|" references/heuristics.md && c=$((c+1)); done
 [ "$c" -eq 10 ] && pass "H1-H10 in heuristics.md" || fail "heuristics.md has $c/10"
 for s in Apache-2.0 MIT 'Next Level Builder'; do chk "sources.md credits: $s" "$s" references/sources.md; done
-c=0; for i in $(seq -w 1 28); do grep -qE "^\| T$i \|" references/slop-tells.md && c=$((c+1)) || echo "  missing T$i"; done
-[ "$c" -eq 28 ] && pass "T01-T28 in slop-tells.md" || fail "slop-tells.md has $c/28"
+c=0; for i in $(seq -w 1 33); do grep -qE "^\| T$i \|" references/slop-tells.md && c=$((c+1)) || echo "  missing T$i"; done
+[ "$c" -eq 33 ] && pass "T01-T33 in slop-tells.md" || fail "slop-tells.md has $c/33"
 chk "slop: floor checks section" '## Floor checks' references/slop-tells.md
 chk "slop weights labelled uncalibrated" 'Weights are a starting point, calibrate.' references/slop-tells.md
 for s in 'Han Kim / IOV Labs' 'Gesso Build, Inc.' 'Hallmark contributors' 'Feranmi' 'Miqdad Badjuber' 'cited, not copied'; do chk "slop attribution: $s" "$s" references/slop-tells.md; done
-c=0; for i in 01 02 03 05 06 07 08 09 $(seq 15 26); do grep -qE "^### M$i " references/motion.md && c=$((c+1)) || echo "  missing M$i"; done
-[ "$c" -eq 20 ] && pass "20 active checks (M01-M26 minus lens ids) in motion.md" || fail "motion.md has $c/20 active checks"
+c=0; for i in 01 02 03 05 06 07 08 09 $(seq 15 27); do grep -qE "^### M$i " references/motion.md && c=$((c+1)) || echo "  missing M$i"; done
+[ "$c" -eq 21 ] && pass "21 active checks (M01-M27 minus lens ids) in motion.md" || fail "motion.md has $c/21 active checks"
 c=0; for i in 04 10 11 12 13 14; do grep -qE "^### M$i " references/motion.md && echo "  lens id M$i is still a check"; grep -qE "^\| M$i \|" references/motion.md && c=$((c+1)); done
 [ "$c" -eq 6 ] && ! grep -qE "^### M(04|10|1[1-4]) " references/motion.md && pass "M04, M10, M11-M14 are lens rows, not checks" || fail "lens ids ($c/6 rows)"
-n=$(grep -c '^\*\*Source:\*\*' references/motion.md); [ "$n" -eq 20 ] && pass "every active check has a Source line" || fail "Source lines: $n/20"
+n=$(grep -c '^\*\*Source:\*\*' references/motion.md); [ "$n" -eq 21 ] && pass "every active check has a Source line" || fail "Source lines: $n/21"
+echo "== 1.3: gaps from charles-skills =="
+for sc in '1.4.1 | Use of color' '1.4.4 | Resize text' '1.4.13 | Content on hover or focus' '3.3.3 | Error suggestion' 'ios-input-16 |'; do chk "platform-targets: $sc" "| $sc" references/platform-targets.md; done
+for c in 'Submit disabled to hide what is missing' 'Focus lost after a failed submit' 'Destructive action beside the safe one' 'Empty state with no cause or way out' 'Sticky hover on touch'; do chk "heuristics check: $c" "| $c |" references/heuristics.md; done
+chk "von-restorff has a detection method" 'shrink the screenshot to a quarter' references/laws.md
+chk "cognitive-bias lists dark-pattern defaults" 'a pre-checked box that adds cost' references/laws.md
+chk "motion: M27 first frame" '### M27 The first frame is the real state' references/motion.md
+chk "motion: keyboard-driven changes do not animate" 'Changes driven by the keyboard' references/motion.md
+chk "slop: tells go stale" 'Tells go stale.' references/slop-tells.md
+chk "slop attribution: unslop CC BY" 'CC BY 4.0, credited' references/slop-tells.md
+chk "sources: charles-skills credited" 'Charles Liu' references/sources.md
+chk "sources: rejected items recorded" 'Considered from charles-skills and not taken' references/sources.md
 for l in '**research**' '**standard**' '**platform**' '**practitioner**' '**house heuristic**'; do chk "motion: strength label $l" "$l" references/motion.md; done
 ! grep -qi 'reel heuristic' references/motion.md && pass "motion: no reel-sourced thresholds" || fail "motion: reel heuristic still present"
 chk "motion: lens not scored" 'Animation principles lens (not scored' references/motion.md
@@ -174,7 +185,7 @@ W = {}; proof = set()
 for line in open("references/slop-tells.md"):
     m = re.match(r"\| (T\d\d) \|(?:[^|]*\|){3} ([^|]+) \|", line)
     if m: (proof.add(m.group(1)) if m.group(2).strip() == "P0" else W.__setitem__(m.group(1), int(m.group(2))))
-res(sum(W.values()) == 118 and proof == {"T14", "T15", "T16", "T21"}, f"slop style weights sum {sum(W.values())}, proof tells {sorted(proof)}")
+res(sum(W.values()) == 131 and proof == {"T14", "T15", "T16", "T21"}, f"slop style weights sum {sum(W.values())}, proof tells {sorted(proof)}")
 sc = ex["scores"]
 res(sorted(sc["laws"]) == sorted(laws), "example scores all 30 laws")
 res(sorted(sc["heuristics"]) == sorted(H), "example scores H1-H10")
