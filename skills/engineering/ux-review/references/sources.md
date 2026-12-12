@@ -27,6 +27,6 @@ The motion pass credits its own sources in [motion.md](motion.md#sources-and-att
 - APCA as the contrast floor: APCA is not normative; WCAG 2.2 ratios stay the floor.
 - Sentence case on every string: macOS uses title case for buttons and menus (Jakob's law and H4 decide).
 - Awwwards and Apple Design Award as the bar for product UI: a marketing register, not a usability standard.
-- Unsourced house numbers (a 1.7x landing CTA, labels at half the button height, a 5-size type cap, 0.97 press scale) were not imported as checks.
+- Unsourced numbers (a heavier landing CTA, labels at half the button height, a five-size type cap, a 0.97 press scale and others) are kept as guidelines, not checks: [craft-guidelines.md](craft-guidelines.md) G01-G14, severity 1 at most, never a grade cap.
 
 impeccable's Apache-2.0 license asks that a NOTICE travel with copied text. Nothing is copied, so no NOTICE is shipped; if you later quote it, add one.

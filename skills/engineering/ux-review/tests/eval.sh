@@ -73,7 +73,7 @@ chk "imagery: evidence prefix" 'start `evidence` with `imagery:`'
 chk "imagery: big pictures are not clutter" '**Big pictures are not clutter.**'
 chk "imagery: contrast measured over the picture" '**Measure contrast over the picture, not the token.**'
 chk "Gotchas section" '## Gotchas'
-for r in laws.md heuristics.md platform-targets.md slop-tells.md keyhole.md motion.md imagery.md findings-schema.json example-page.json sources.md; do
+for r in laws.md heuristics.md platform-targets.md slop-tells.md keyhole.md motion.md imagery.md craft-guidelines.md findings-schema.json example-page.json sources.md; do
   grep -qF "references/$r" SKILL.md && [ -f "references/$r" ] && pass "reference $r linked and present" || fail "reference $r"
 done
 
@@ -105,6 +105,12 @@ chk "slop: tells go stale" 'Tells go stale.' references/slop-tells.md
 chk "slop attribution: unslop CC BY" 'CC BY 4.0, credited' references/slop-tells.md
 chk "sources: charles-skills credited" 'Charles Liu' references/sources.md
 chk "sources: rejected items recorded" 'Considered from charles-skills and not taken' references/sources.md
+c=0; for i in $(seq -w 1 14); do grep -qE "^\| G$i \|" references/craft-guidelines.md && c=$((c+1)) || echo "  missing G$i"; done
+[ "$c" -eq 14 ] && pass "G01-G14 in craft-guidelines.md" || fail "craft-guidelines.md has $c/14"
+chk "guidelines: capped at severity 1" '**Severity 1 at most.**' references/craft-guidelines.md
+chk "guidelines: evidence-labelled check decides" '**The evidence-labelled check decides.**' references/craft-guidelines.md
+chk "guidelines: never a grade cap" 'It never caps a grade' references/craft-guidelines.md
+chk "guidelines: labelled house heuristics" '**house heuristics**' references/craft-guidelines.md
 for l in '**research**' '**standard**' '**platform**' '**practitioner**' '**house heuristic**'; do chk "motion: strength label $l" "$l" references/motion.md; done
 ! grep -qi 'reel heuristic' references/motion.md && pass "motion: no reel-sourced thresholds" || fail "motion: reel heuristic still present"
 chk "motion: lens not scored" 'Animation principles lens (not scored' references/motion.md
